@@ -11,7 +11,67 @@ public class DeviceService
     public DateTime DiscoveredUtc { get; set; } = DateTime.UtcNow;
     public DateTime LastSeenUtc { get; set; } = DateTime.UtcNow;
     public bool IsPrometheusExporter { get; set; }
+    public string? Description { get; set; }
+    public bool PollEnabled { get; set; } = true;
+    public int PollIntervalSeconds { get; set; } = 30;
+    public PostgresSettings? Postgres { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public PostgresSnapshot? PostgresMetrics { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public ServiceStats Stats { get; } = new();
+
+    public bool IsPostgres => Port == 5432 || Name.Contains("postgres", StringComparison.OrdinalIgnoreCase);
+}
+
+public class PostgresSettings
+{
+    public string Username { get; set; } = "postgres";
+    public string Password { get; set; } = "";
+    public string Database { get; set; } = "postgres";
+    public bool UseSsl { get; set; }
+    public bool CollectMetrics { get; set; }
+}
+
+public class PostgresSnapshot
+{
+    public DateTime Collected { get; set; } = DateTime.UtcNow;
+    public string? Error { get; set; }
+    public string? Version { get; set; }
+    public bool InRecovery { get; set; }
+    public TimeSpan? Uptime { get; set; }
+    public long TotalSizeBytes { get; set; }
+    public int Connections { get; set; }
+    public int MaxConnections { get; set; }
+    public int ActiveQueries { get; set; }
+    public long SharedBuffersBytes { get; set; }
+    public double? CacheHitPercent { get; set; }
+    public long Commits { get; set; }
+    public long Rollbacks { get; set; }
+    public long Deadlocks { get; set; }
+    public double? LongestQuerySeconds { get; set; }
+    public List<(string Name, long SizeBytes, int Connections)> Databases { get; set; } = [];
+}
+
+/// <summary>Host health metrics reported to the parent device by a monitoring service.</summary>
+public class DeviceHealth
+{
+    public string Source { get; set; } = "";
+    public DateTime Updated { get; set; } = DateTime.UtcNow;
+    public double? CpuPercent { get; set; }
+    public double? MemTotalBytes { get; set; }
+    public double? MemUsedBytes { get; set; }
+    public double? DiskTotalBytes { get; set; }
+    public double? DiskUsedBytes { get; set; }
+    public double? TemperatureC { get; set; }
+    public double? MemPercent => MemTotalBytes > 0 && MemUsedBytes is { } u ? u * 100 / MemTotalBytes : null;
+    public double? DiskPercent => DiskTotalBytes > 0 && DiskUsedBytes is { } u ? u * 100 / DiskTotalBytes : null;
+}
+
+/// <summary>Polling settings for a built-in device check (ping, SNMP).</summary>
+public class MonitorSettings
+{
+    public bool PollEnabled { get; set; } = true;
+    public string? Description { get; set; }
+    public int IntervalSeconds { get; set; } = 30;
+    public bool FeedHealth { get; set; } = true;
 }
 
 /// <summary>Runtime (non-persisted) availability statistics for a monitored service.</summary>
@@ -79,6 +139,8 @@ public class PrometheusSettings
     public bool Enabled { get; set; }
     public string Url { get; set; } = "";
     public int IntervalSeconds { get; set; } = 30;
+    public string? Description { get; set; }
+    public bool FeedHealth { get; set; } = true;
 }
 
 public class PrometheusSnapshot
@@ -95,6 +157,7 @@ public class PrometheusSnapshot
     public double? UptimeSeconds { get; set; }
     public double? NetRxBytesPerSec { get; set; }
     public double? NetTxBytesPerSec { get; set; }
+    public double? TemperatureC { get; set; }
     public int SeriesCount { get; set; }
     /// <summary>Raw samples (name{labels} -> value), capped for UI display.</summary>
     public List<KeyValuePair<string, double>> Samples { get; set; } = [];

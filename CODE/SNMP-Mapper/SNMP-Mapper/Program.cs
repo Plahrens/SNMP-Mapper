@@ -43,6 +43,11 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.MapGet("/api/backup/export", (NetworkStore store) =>
+    Results.File(store.ExportBackup(), "application/json", $"snmp-mapper-backup-{DateTime.Now:yyyyMMdd-HHmm}.json"));
+app.MapGet("/api/settings/export", (NetworkStore store) =>
+    Results.File(
+        "application/json", $"snmp-mapper-settings-{DateTime.Now:yyyyMMdd-HHmm}.json"));
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

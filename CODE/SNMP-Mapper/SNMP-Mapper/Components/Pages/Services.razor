@@ -19,7 +19,7 @@
         </div>
         <table class="table table-sm table-hover clickable align-middle">
             <thead>
-                <tr><th>State</th><th>Service</th><th>Port</th><th>Device</th><th>IP</th><th>Availability</th><th>Response</th><th>Uptime</th><th>Last check</th></tr>
+                <tr><th title="Poll">Poll</th><th>State</th><th>Service</th><th>Description</th><th>Port</th><th>Device</th><th>IP</th><th>Rate (s)</th><th>Availability</th><th>Response</th><th>Uptime</th><th>Last check</th></tr>
             </thead>
             <tbody>
                 @foreach (var e in Filtered())
@@ -27,15 +27,19 @@
                     var st = e.Stats;
                     var key = e.Key;
                     <tr class="@(selected?.Key == key ? "table-active" : "")" @onclick="() => selectedKey = key">
-                        <td><span class="badge @StateBadge(st.IsUp)">@StateText(st.IsUp)</span></td>
+                        <td @onclick:stopPropagation><input type="checkbox" class="form-check-input" checked="@e.Poll" @onchange="ev => Update(() => e.SetPoll(ev.Value is true))" /></td>
+                        <td><span class="badge @StateBadge(e.Poll ? st.IsUp : null)">@(e.Poll ? StateText(st.IsUp) : "Off")</span></td>
                         <td>
                             @e.Name
                             @if (e.Kind == EntryKind.Snmp) { <span class="badge bg-primary ms-1">SNMP</span> }
+                            @if (e.Kind == EntryKind.Ping) { <span class="badge bg-info text-dark ms-1">ICMP</span> }
                             @if (e.Kind == EntryKind.Prometheus || e.Service?.IsPrometheusExporter == true) { <span class="badge bg-warning text-dark ms-1">prom</span> }
                         </td>
-                        <td>@e.Protocol/@e.Port</td>
+                        <td @onclick:stopPropagation style="min-width:160px"><input class="form-control form-control-sm" value="@e.Description" placeholder="Description" @onchange="ev => Update(() => e.SetDescription(ev.Value?.ToString()))" /></td>
+                        <td>@(e.Kind == EntryKind.Ping ? "icmp" : $"{e.Protocol}/{e.Port}")</td>
                         <td><a href="devices/@e.Device.Id" @onclick:stopPropagation>@e.Device.Name</a></td>
                         <td>@e.Device.IpAddress</td>
+                        <td @onclick:stopPropagation><input type="number" min="5" class="form-control form-control-sm" style="width:80px" value="@e.Interval" @onchange="ev => Update(() => { if (int.TryParse(ev.Value?.ToString(), out var v)) e.SetInterval(Math.Max(5, v)); })" /></td>
                         <td>@(st.AvailabilityPercent is { } a ? $"{a:0.#}%" : "-") <span class="small text-muted">(@st.Responses/@st.Queries)</span></td>
                         <td>@(st.LastRttMs is { } r && st.IsUp == true ? $"{r:0} ms" : "-")</td>
                         <td>@(st.UpSince is { } u ? Fmt.Uptime(DateTime.UtcNow - u) : "-")</td>
@@ -57,7 +61,8 @@
                 <div class="card-body">
                     <button type="button" class="btn-close float-end" @onclick="() => selectedKey = null"></button>
                     <h5 class="mb-0">@s.Name <span class="badge @StateBadge(st.IsUp)">@StateText(st.IsUp)</span></h5>
-                    <div class="small text-muted mb-2">@s.Protocol/@s.Port on <a href="devices/@s.Device.Id">@s.Device.Name</a> (@s.Device.IpAddress)</div>
+                    <div class="small text-muted mb-2">@(s.Kind == EntryKind.Ping ? "icmp" : $"{s.Protocol}/{s.Port}") on <a href="devices/@s.Device.Id">@s.Device.Name</a> (@s.Device.IpAddress)</div>
+                    @if (!string.IsNullOrWhiteSpace(s.Description)) { <div class="small mb-2">@s.Description</div> }
 
                     <div class="row row-cols-2 g-2 small mb-2">
                         <div><b>Queries:</b> @st.Queries</div>
@@ -85,11 +90,14 @@
                         <div class="small mb-2"><b>Banner:</b> <code>@banner</code></div>
                     }
 
+                    @if (st.History.Count > 0)
+                    {
                     <LineChart Title="Response time (ms)" Format="@(v => v.ToString("0") + " ms")"
                                Series="@([new LineChart.ChartSeries("RTT", "#0d6efd", st.History.Where(h => h.RttMs is not null).Select(h => new LineChart.ChartPoint(h.Time, h.RttMs!.Value)).ToList()),
                                          new LineChart.ChartSeries("Failed", "#dc3545", st.History.Select(h => new LineChart.ChartPoint(h.Time, h.RttMs is null ? 1 : 0)).ToList())])" />
+                    }
 
-                    @if (s.Kind == EntryKind.Snmp)
+                    @if (s.Kind == EntryKind.Snmp && s.Device.SnmpStats.Responses > 0)
                     {
                         var d = s.Device;
                         <h6 class="mt-3">SNMP metrics</h6>
@@ -106,6 +114,8 @@
                             <div><b>Location:</b> @(d.Location ?? "-")</div>
                         </div>
                         @if (!string.IsNullOrWhiteSpace(d.SysDescr)) { <div class="small text-muted mt-1">@d.SysDescr</div> }
+                        @if (d.Interfaces.Count > 0)
+                        {
                         <table class="table table-sm small mt-2 mb-0">
                             <thead><tr><th>Interface</th><th>State</th><th>In</th><th>Out</th><th>Util</th></tr></thead>
                             <tbody>
@@ -115,8 +125,9 @@
                                 }
                             </tbody>
                         </table>
+                        }
                     }
-                    else if ((s.Kind == EntryKind.Prometheus || s.Service?.IsPrometheusExporter == true) && s.Device.Metrics is { } m)
+                    else if ((s.Kind == EntryKind.Prometheus || s.Service?.IsPrometheusExporter == true) && s.Device.Metrics is { Error: null, SeriesCount: > 0 } m)
                     {
                         <h6 class="mt-3">Exporter metrics <span class="badge bg-secondary">@m.ExporterType</span></h6>
                         @if (m.Error is not null) { <div class="alert alert-danger py-1 small">@m.Error</div> }
@@ -157,6 +168,10 @@
                     {
                         <button class="btn btn-sm btn-outline-primary mt-2" @onclick="() => Poller.PollDeviceAsync(s.Device)">Poll now</button>
                     }
+                    else if (s.Kind == EntryKind.Ping)
+                    {
+                        <button class="btn btn-sm btn-outline-primary mt-2" disabled="@st.InFlight" @onclick="() => Poller.PingAsync(s.Device)">Ping now</button>
+                    }
                 </div>
             </div>
         </div>
@@ -164,9 +179,64 @@
 </div>
 
 @code {
-    enum EntryKind { Tcp, Snmp, Prometheus }
+    enum EntryKind { Ping, Tcp, Snmp, Prometheus }
 
-    record Entry(string Key, EntryKind Kind, Device Device, DeviceService? Service, string Name, string Protocol, int Port, ServiceStats Stats);
+    record Entry(string Key, EntryKind Kind, Device Device, DeviceService? Service, string Name, string Protocol, int Port, ServiceStats Stats)
+    {
+        public bool Poll => Kind switch
+        {
+            EntryKind.Ping => Device.PingMonitor.PollEnabled,
+            EntryKind.Snmp => Device.SnmpMonitor.PollEnabled,
+            _ when Service is not null => Service.PollEnabled,
+            _ => Device.Prometheus.Enabled
+        };
+        public string? Description => Kind switch
+        {
+            EntryKind.Ping => Device.PingMonitor.Description,
+            EntryKind.Snmp => Device.SnmpMonitor.Description,
+            _ when Service is not null => Service.Description,
+            _ => Device.Prometheus.Description
+        };
+        public int Interval => Kind switch
+        {
+            EntryKind.Ping => Device.PingMonitor.IntervalSeconds,
+            EntryKind.Snmp => Device.SnmpMonitor.IntervalSeconds,
+            _ when Service is not null => Service.PollIntervalSeconds,
+            _ => Device.Prometheus.IntervalSeconds
+        };
+        public void SetPoll(bool v)
+        {
+            if (Kind == EntryKind.Ping) Device.PingMonitor.PollEnabled = v;
+            else if (Kind == EntryKind.Snmp) Device.SnmpMonitor.PollEnabled = v;
+            else if (Service is not null) Service.PollEnabled = v;
+            else Device.Prometheus.Enabled = v;
+        }
+        public void SetDescription(string? v)
+        {
+            v = string.IsNullOrWhiteSpace(v) ? null : v.Trim();
+            if (Kind == EntryKind.Ping) Device.PingMonitor.Description = v;
+            else if (Kind == EntryKind.Snmp) Device.SnmpMonitor.Description = v;
+            else if (Service is not null) Service.Description = v;
+            else Device.Prometheus.Description = v;
+        }
+        public void SetInterval(int v)
+        {
+            if (Kind == EntryKind.Ping) Device.PingMonitor.IntervalSeconds = v;
+            else if (Kind == EntryKind.Snmp) Device.SnmpMonitor.IntervalSeconds = v;
+            else if (Service is not null) Service.PollIntervalSeconds = v;
+            else Device.Prometheus.IntervalSeconds = v;
+        }
+    }
+
+    void Update(Action change)
+    {
+        change();
+        Store.Save();
+        Store.NotifyChanged();
+    }
+
+    [SupplyParameterFromQuery(Name = "filter")] public string? QueryFilter { get; set; }
+    protected override void OnParametersSet() { if (!string.IsNullOrEmpty(QueryFilter)) filter = QueryFilter; }
 
     string filter = "", stateFilter = "";
     string? selectedKey, metricFilter;
@@ -176,10 +246,13 @@
     {
         foreach (var d in Store.Devices)
         {
-            if (d.SnmpEnabled && !d.IsSimulated)
+            if (d.IsSimulated) continue;
+            if (d.HasPing)
+                yield return new Entry($"{d.Id}:ping", EntryKind.Ping, d, null, "Ping", "icmp", 0, d.PingStats);
+            if (d.SnmpEnabled)
                 yield return new Entry($"{d.Id}:snmp", EntryKind.Snmp, d, null, "SNMP agent", "udp", d.Port, d.SnmpStats);
             var promPort = PromPort(d);
-            if (d.Prometheus.Enabled && !string.IsNullOrWhiteSpace(d.Prometheus.Url) && !d.Services.Any(s => s.Port == promPort))
+            if (d.HasPrometheus && !d.Services.Any(s => s.Port == promPort))
                 yield return new Entry($"{d.Id}:prom", EntryKind.Prometheus, d, null, "Prometheus exporter", "http", promPort, d.PrometheusStats);
             foreach (var s in d.Services)
                 yield return new Entry($"{d.Id}:tcp:{s.Port}", s.IsPrometheusExporter ? EntryKind.Prometheus : EntryKind.Tcp, d, s, s.Name, "tcp", s.Port, s.Stats);
@@ -191,6 +264,7 @@
     IEnumerable<Entry> Filtered() => Entries()
         .Where(e => string.IsNullOrWhiteSpace(filter)
             || e.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)
+            || (e.Description?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false)
             || e.Port.ToString() == filter.Trim()
             || e.Device.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)
             || e.Device.IpAddress.Contains(filter))

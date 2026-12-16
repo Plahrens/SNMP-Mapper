@@ -176,16 +176,21 @@ public class ReachabilityService(SnmpClient snmp, ILogger<ReachabilityService> l
         d.DetectedBy = list;
 
         var now = DateTime.UtcNow;
-        foreach (var m in found.Where(m => m.Port is > 0 && !string.IsNullOrWhiteSpace(m.Name)))
+        foreach (var m in found)
         {
-            var svc = d.Services.FirstOrDefault(x => x.Port == m.Port);
+            if (m.Protocol == DetectionProtocol.Ping) { d.PingMonitor.PollEnabled = true; continue; }
+            if (m.Protocol == DetectionProtocol.Snmp) { d.SnmpEnabled = true; d.SnmpMonitor.PollEnabled = true; continue; }
+            var port = m.Port ?? (m.Protocol == DetectionProtocol.Http && Uri.TryCreate((m.Url ?? "").Replace("{ip}", d.IpAddress, StringComparison.OrdinalIgnoreCase), UriKind.Absolute, out var u) ? u.Port : 0);
+            if (port <= 0) continue;
+            var named = !string.IsNullOrWhiteSpace(m.Name);
+            var svc = d.Services.FirstOrDefault(x => x.Port == port);
             if (svc is null)
             {
-                d.Services.Add(new DeviceService { Port = m.Port!.Value, Name = m.Name!, UserDefined = true, Banner = m.Detail, DiscoveredUtc = now });
+                d.Services.Add(new DeviceService { Port = port, Name = named ? m.Name! : ServiceCatalog.Guess(port), UserDefined = named, Banner = m.Detail, DiscoveredUtc = now, PollEnabled = true });
             }
             else
             {
-                if (!svc.UserDefined) { svc.Name = m.Name!; svc.UserDefined = true; }
+                if (named && !svc.UserDefined) { svc.Name = m.Name!; svc.UserDefined = true; }
                 svc.LastSeenUtc = now;
             }
         }

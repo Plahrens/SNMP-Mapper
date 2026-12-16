@@ -55,7 +55,7 @@ public class SnmpClient(NetworkStore store, ILogger<SnmpClient> log)
         var ep = await EndpointAsync(host, cred.Port);
         var vars = oids.Select(o => new Variable(new ObjectIdentifier(o))).ToList();
         var result = await TryGetAsync(ep, cred, vars, timeoutMs ?? Timeout);
-        throw new System.TimeoutException($"SNMP request to {ep} timed out or returned an error.");
+        return result ?? throw new System.TimeoutException($"SNMP request to {ep} timed out or returned an error.");
     }
 
     private static int _requestId = Environment.TickCount & 0x7FFFFFFF;

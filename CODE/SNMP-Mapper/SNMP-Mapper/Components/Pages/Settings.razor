@@ -162,8 +162,34 @@
                 @if (testResult is not null) { <div class="small mt-2">@testResult</div> }
             </div>
         }
-        <button class="btn btn-sm btn-primary mt-3" @onclick="Save">Save</button>
-        @if (message is not null) { <span class="small ms-2 @(ok ? "text-success" : "text-danger")">@message</span> }
+        <div class="d-flex align-items-center flex-wrap gap-2 mt-3">
+            <button class="btn btn-sm btn-primary" @onclick="Save">Save</button>
+            <a class="btn btn-sm btn-outline-secondary" href="api/settings/export" download data-enhance-nav="false">Download settings (JSON)</a>
+            <label class="btn btn-sm btn-outline-secondary mb-0">
+                Upload settings (JSON)
+                <InputFile class="d-none" accept=".json,application/json" OnChange="UploadAsync" />
+            </label>
+            @if (message is not null) { <span class="small @(ok ? "text-success" : "text-danger")">@message</span> }
+        </div>
+        <hr />
+        <h6>Full backup</h6>
+        <p class="small text-muted mb-2">Includes all devices, services, links, map layout and annotations, and settings. Restoring replaces everything currently stored.</p>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <a class="btn btn-sm btn-outline-primary" href="api/backup/export" download data-enhance-nav="false">Download full backup</a>
+            @if (!confirmRestore)
+            {
+                <button class="btn btn-sm btn-outline-danger" @onclick="() => confirmRestore = true">Restore from backup…</button>
+            }
+            else
+            {
+                <label class="btn btn-sm btn-danger mb-0">
+                    Choose backup file to replace all data
+                    <InputFile class="d-none" accept=".json,application/json" OnChange="RestoreAsync" />
+                </label>
+                <button class="btn btn-sm btn-link" @onclick="() => confirmRestore = false">Cancel</button>
+            }
+            @if (backupMessage is not null) { <span class="small @(backupOk ? "text-success" : "text-danger")">@backupMessage</span> }
+        </div>
     </div>
 </div>
 
@@ -225,6 +251,39 @@
         serviceMessage = msg;
         serviceInstalled = await Svc.IsInstalledAsync();
         serviceBusy = false;
+    }
+
+    bool confirmRestore, backupOk;
+    string? backupMessage;
+
+    async Task RestoreAsync(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            await using var stream = e.File.OpenReadStream(100 * 1024 * 1024);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            ms.Position = 0;
+            backupMessage = await Store.ImportBackupAsync(ms);
+            backupOk = true;
+            Load();
+        }
+        catch (Exception ex) { backupMessage = $"Restore failed: {ex.Message}"; backupOk = false; }
+        finally { confirmRestore = false; }
+    }
+
+    async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            await using var stream = e.File.OpenReadStream(1024 * 1024);
+            var loaded = await System.Text.Json.JsonSerializer.DeserializeAsync<ThresholdSettings>(stream);
+            if (loaded is null) { message = "File did not contain settings."; ok = false; return; }
+            s = loaded;
+            message = "Settings loaded from file. Review and click Save to apply.";
+            ok = true;
+        }
+        catch (Exception ex) { message = $"Could not read settings file: {ex.Message}"; ok = false; }
     }
 
     void AddProbe() => s.Protocols.Probes.Add(new ServiceProbe { Type = ServiceProbeType.Tcp });

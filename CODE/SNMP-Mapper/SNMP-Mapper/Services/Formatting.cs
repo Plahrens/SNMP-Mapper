@@ -51,6 +51,7 @@ public static class Fmt
     {
         DeviceStatus.Up => "bg-success",
         DeviceStatus.Down => "bg-danger",
+        DeviceStatus.Warning => "bg-warning text-dark",
         _ => "bg-secondary"
     };
 

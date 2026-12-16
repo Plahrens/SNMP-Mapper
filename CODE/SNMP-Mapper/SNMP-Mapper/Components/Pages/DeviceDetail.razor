@@ -63,59 +63,18 @@
                 <button class="btn btn-sm btn-outline-danger" @onclick="Delete">Delete device</button>
             </div>
         </div>
-        @if (!device.IsSimulated)
-        {
-            <div class="card mt-3">
-                <div class="card-header d-flex align-items-center">
-                    Presence check
-                    @if (device.PresenceUp is { } up)
-                    {
-                        <span class="badge ms-2 @(up ? "bg-success" : "bg-danger")">@(up ? "Present" : "Not responding")</span>
-                    }
-                </div>
-                <div class="card-body">
-                    <div class="d-flex gap-3 align-items-end mb-2">
-                        <div class="form-check form-switch"><input id="presOn" class="form-check-input" type="checkbox" @bind="device.Presence.Enabled" /><label for="presOn" class="form-check-label small">Periodic check</label></div>
-                        <div><label class="form-label small mb-0">Interval (s)</label><input type="number" min="5" class="form-control form-control-sm" style="width:90px" @bind="device.Presence.IntervalSeconds" /></div>
-                        <button class="btn btn-sm btn-outline-primary" disabled="@device.PresenceCheckInFlight" @onclick="CheckNowAsync">Check now</button>
-                    </div>
-                    <div class="small text-muted mb-2">
-                        Last check: @Fmt.Ago(device.LastPresenceCheck)
-                        @if (device.PresenceRttMs is { } prt) { <span> · @prt.ToString("0") ms</span> }
-                        @if (!string.IsNullOrEmpty(device.PresenceDetail)) { <div>@device.PresenceDetail</div> }
-                    </div>
-                    <div class="small fw-semibold">Detected by</div>
-                    <ul class="list-group list-group-flush small mb-2">
-                        @foreach (var m in device.DetectedBy)
-                        {
-                            <li class="list-group-item px-0 d-flex align-items-start">
-                                <div>
-                                    <span class="badge bg-info text-dark">@m.Key</span>
-                                    <span class="text-muted">@m.Detail</span>
-                                    <div class="text-muted" style="font-size:.75rem">found @m.DiscoveredUtc.ToLocalTime().ToString("g")</div>
-                                </div>
-                                <button class="btn btn-sm btn-link text-danger ms-auto p-0" title="Remove" @onclick="() => RemoveMethod(m)">✕</button>
-                            </li>
-                        }
-                        @if (device.DetectedBy.Count == 0)
-                        {
-                            <li class="list-group-item px-0 text-muted">None recorded - presence uses @(device.SnmpEnabled ? "SNMP" : "ping").</li>
-                        }
-                    </ul>
-                    <button class="btn btn-sm btn-outline-secondary" disabled="@detecting" @onclick="DetectAsync">@(detecting ? "Detecting…" : "Re-detect using configured protocols")</button>
-                </div>
-            </div>
-        }
-    </div>
-    <div class="col-lg-8">
+        </div>
+        <div class="col-lg-8">
         @if (!device.IsSimulated)
         {
             <div class="card mb-3">
                 <div class="card-header d-flex align-items-center gap-2">
-                    Services <span class="badge bg-secondary">@device.Services.Count</span>
+                    Services <span class="badge bg-secondary">@(device.Services.Count + (device.HasPing ? 1 : 0) + (device.SnmpEnabled ? 1 : 0))</span>
                     <span class="small text-muted">Last interrogated: @(device.LastInterrogated?.ToLocalTime().ToString("g") ?? "never")</span>
                     @if (device.InterrogationProgress is not null) { <span class="small text-muted">· @device.InterrogationProgress</span> }
                     <div class="ms-auto d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-secondary" href="services?filter=@device.IpAddress">Statistics</a>
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@detecting" @onclick="DetectAsync">@(detecting ? "Detecting…" : "Re-detect")</button>
                         @if (device.InterrogationInFlight)
                         {
                             <button class="btn btn-sm btn-outline-danger" @onclick="() => interrogateCts?.Cancel()">Cancel</button>
@@ -129,11 +88,37 @@
                 <div class="card-body p-0 table-responsive" style="max-height:320px">
                     <datalist id="svcNames">@foreach (var n in ServiceCatalog.CommonNames) { <option value="@n"></option> }</datalist>
                     <table class="table table-sm mb-0 align-middle">
-                        <thead class="sticky-top bg-white"><tr><th>Port</th><th>Service</th><th>Banner</th><th>Last seen</th><th></th></tr></thead>
+                        <thead class="sticky-top bg-white"><tr><th>Poll</th><th>State</th><th>Port</th><th>Service</th><th>Rate (s)</th><th>Response</th><th>Availability</th><th>Last check</th><th></th></tr></thead>
                         <tbody>
+                            @if (device.HasPing)
+                            {
+                                <tr>
+                                    <td><input type="checkbox" class="form-check-input" @bind="device.PingMonitor.PollEnabled" @bind:after="Save" /></td>
+                                    <td>@StateBadge(device.PingMonitor.PollEnabled, device.PingStats)</td>
+                                    <td>icmp</td>
+                                    <td>Ping</td>
+                                    <td><input type="number" min="5" class="form-control form-control-sm" style="width:80px" @bind="device.PingMonitor.IntervalSeconds" @bind:after="Save" /></td>
+                                    @StatCells(device.PingStats)
+                                    <td></td>
+                                </tr>
+                            }
+                            @if (device.SnmpEnabled)
+                            {
+                                <tr>
+                                    <td><input type="checkbox" class="form-check-input" @bind="device.SnmpMonitor.PollEnabled" @bind:after="Save" /></td>
+                                    <td>@StateBadge(device.SnmpMonitor.PollEnabled, device.SnmpStats)</td>
+                                    <td>@device.Port/udp</td>
+                                    <td>SNMP</td>
+                                    <td><input type="number" min="5" class="form-control form-control-sm" style="width:80px" @bind="device.SnmpMonitor.IntervalSeconds" @bind:after="Save" /></td>
+                                    @StatCells(device.SnmpStats)
+                                    <td></td>
+                                </tr>
+                            }
                             @foreach (var s in device.Services)
                             {
                                 <tr>
+                                    <td><input type="checkbox" class="form-check-input" @bind="s.PollEnabled" @bind:after="Save" /></td>
+                                    <td>@StateBadge(s.PollEnabled, s.Stats)</td>
                                     <td>@s.Port/tcp</td>
                                     <td style="min-width:200px">
                                         <div class="d-flex align-items-center gap-1">
@@ -142,17 +127,17 @@
                                             @if (s.IsPrometheusExporter) { <span class="badge bg-warning text-dark" title="Prometheus exporter">prom</span> }
                                         </div>
                                     </td>
-                                    <td class="small text-muted text-truncate" style="max-width:240px" title="@s.Banner">@s.Banner</td>
-                                    <td class="small">@s.LastSeenUtc.ToLocalTime().ToString("g")</td>
+                                    <td><input type="number" min="5" class="form-control form-control-sm" style="width:80px" @bind="s.PollIntervalSeconds" @bind:after="Save" /></td>
+                                    @StatCells(s.Stats)
                                     <td class="text-nowrap">
                                         @if (s.UserDefined) { <button class="btn btn-sm btn-link p-0 me-2" title="Revert to guessed type" @onclick="() => ResetService(s)">↺</button> }
                                         <button class="btn btn-sm btn-link text-danger p-0" title="Remove" @onclick="() => RemoveService(s)">✕</button>
                                     </td>
                                 </tr>
                             }
-                            @if (device.Services.Count == 0)
+                            @if (device.Services.Count == 0 && !device.HasPing && !device.SnmpEnabled)
                             {
-                                <tr><td colspan="5" class="text-muted small">No services recorded. Run an interrogation or enable interrogation mode in Discovery.</td></tr>
+                                <tr><td colspan="9" class="text-muted small">No services recorded. Run an interrogation or re-detect.</td></tr>
                             }
                         </tbody>
                     </table>
@@ -161,9 +146,15 @@
                     <input type="number" min="1" max="65535" class="form-control form-control-sm" style="width:100px" placeholder="Port" @bind="newPort" />
                     <input class="form-control form-control-sm" style="width:220px" list="svcNames" placeholder="Service (auto)" @bind="newName" />
                     <button class="btn btn-sm btn-outline-secondary" @onclick="AddService">Add service</button>
+                    @if (!ShowProm)
+                    {
+                        <button class="btn btn-sm btn-link ms-auto" @onclick="() => addProm = true">+ Prometheus endpoint</button>
+                    }
                 </div>
             </div>
 
+            @if (ShowProm)
+            {
             <div class="card mb-3">
                 <div class="card-header d-flex align-items-center gap-2">
                     Prometheus exporter
@@ -209,7 +200,10 @@
                     }
                 </div>
             </div>
+            }
         }
+        @if (device.Interfaces.Count > 0)
+        {
         <div class="card">
             <div class="card-header d-flex align-items-center">
                 Interfaces
@@ -246,6 +240,7 @@
                 </table>
             </div>
         </div>
+        }
 
         @if (device.GetInterface(selectedIf) is { } sel)
         {
@@ -264,6 +259,8 @@
             </div>
         }
 
+        @if (device.Neighbors.Count > 0)
+        {
         <div class="card mt-3">
             <div class="card-header">LLDP / CDP neighbors</div>
             <div class="card-body p-0">
@@ -286,14 +283,12 @@
                                 </td>
                             </tr>
                         }
-                        @if (device.Neighbors.Count == 0)
-                        {
-                            <tr><td colspan="6" class="text-muted text-center">No neighbors discovered</td></tr>
                         }
                     </tbody>
                 </table>
             </div>
         </div>
+        }
     </div>
 </div>
 
@@ -302,7 +297,8 @@
     Device? device;
     IReadOnlyList<LinkView> links = [];
     int? selectedIf;
-    bool onlyUp, busy;
+    bool onlyUp, busy, addProm;
+    bool ShowProm => device is not null && (addProm || device.HasPrometheus || device.Metrics is not null || device.Services.Any(s => s.IsPrometheusExporter));
 
     protected override void OnParametersSet() => Load();
     protected override void OnDataChanged() => Load();
@@ -345,7 +341,7 @@
 
     void Save()
     {
-        if (device is not null) device.Presence.IntervalSeconds = Math.Max(5, device.Presence.IntervalSeconds);
+        if (device is not null) device.Prometheus.IntervalSeconds = Math.Max(5, device.Prometheus.IntervalSeconds);
         Store.Save();
         Store.NotifyChanged();
     }
@@ -404,12 +400,6 @@
         Store.Save();
     }
 
-    async Task CheckNowAsync()
-    {
-        if (device is null) return;
-        await Poller.CheckPresenceAsync(device);
-    }
-
     async Task DetectAsync()
     {
         if (device is null) return;
@@ -419,7 +409,7 @@
             var found = await Reach.DetectAsync(device.IpAddress, Store.Settings.Protocols, CancellationToken.None);
             ReachabilityService.Merge(device, found);
             Store.Save();
-            await Poller.CheckPresenceAsync(device);
+            if (device.HasPing) await Poller.PingAsync(device);
         }
         finally { detecting = false; }
     }
@@ -430,6 +420,19 @@
         device.DetectedBy = device.DetectedBy.Where(x => x != m).ToList();
         Store.Save();
     }
+
+    static RenderFragment StateBadge(bool poll, ServiceStats st) => __builder =>
+    {
+        var (cls, txt) = !poll ? ("bg-secondary", "Off") : st.IsUp switch { true => ("bg-success", "Up"), false => ("bg-danger", "Down"), _ => ("bg-secondary", "?") };
+        <span class="badge @cls">@txt</span>
+    };
+
+    static RenderFragment StatCells(ServiceStats st) => __builder =>
+    {
+        <td class="small">@(st.IsUp == true && st.LastRttMs is { } r ? $"{r:0} ms" : "-")</td>
+        <td class="small">@(st.AvailabilityPercent is { } a ? $"{a:0.#}%" : "-")</td>
+        <td class="small text-muted">@Fmt.Ago(st.LastCheck)</td>
+    };
 
     void Delete()
     {

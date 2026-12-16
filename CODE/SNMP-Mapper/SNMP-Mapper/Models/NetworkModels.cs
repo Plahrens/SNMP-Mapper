@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SNMP_Mapper.Models;
 
-public enum DeviceStatus { Unknown, Up, Down }
+public enum DeviceStatus { Unknown, Up, Down, Warning }
 
 public enum LinkState { Unknown, Up, Down }
 
@@ -36,9 +36,42 @@ public class Device
     public List<DeviceService> Services { get; set; } = [];
     public DateTime? LastInterrogated { get; set; }
     public PrometheusSettings Prometheus { get; set; } = new();
+    public MonitorSettings PingMonitor { get; set; } = new();
+    public MonitorSettings SnmpMonitor { get; set; } = new();
 
     [JsonIgnore] public PrometheusSnapshot? Metrics { get; set; }
+    [JsonIgnore] public DeviceHealth? SnmpHealth { get; set; }
+
+    /// <summary>Health metrics from the highest-priority service with reporting enabled (SNMP first, then Prometheus).</summary>
+    [JsonIgnore]
+    public DeviceHealth? Health
+    {
+        get
+        {
+            DeviceHealth? snmpH = SnmpEnabled && SnmpMonitor.FeedHealth ? SnmpHealth : null;
+            DeviceHealth? promH = Prometheus.FeedHealth && Metrics is { Error: null } m ? new DeviceHealth
+            {
+                Source = "Prometheus", Updated = m.Scraped, CpuPercent = m.CpuPercent, MemTotalBytes = m.MemTotalBytes,
+                MemUsedBytes = m.MemUsedBytes, DiskTotalBytes = m.DiskTotalBytes, DiskUsedBytes = m.DiskUsedBytes, TemperatureC = m.TemperatureC
+            } : null;
+            if (snmpH is null) return promH;
+            if (promH is null) return snmpH;
+            return new DeviceHealth
+            {
+                Source = "SNMP + Prometheus", Updated = snmpH.Updated,
+                CpuPercent = snmpH.CpuPercent ?? promH.CpuPercent,
+                MemTotalBytes = snmpH.MemTotalBytes ?? promH.MemTotalBytes, MemUsedBytes = snmpH.MemUsedBytes ?? promH.MemUsedBytes,
+                DiskTotalBytes = snmpH.DiskTotalBytes ?? promH.DiskTotalBytes, DiskUsedBytes = snmpH.DiskUsedBytes ?? promH.DiskUsedBytes,
+                TemperatureC = snmpH.TemperatureC ?? promH.TemperatureC
+            };
+        }
+    }
     [JsonIgnore] public ServiceStats SnmpStats { get; } = new();
+    [JsonIgnore] public ServiceStats PingStats { get; } = new();
+
+    /// <summary>Ping is listed as a service once the device has been found via ICMP.</summary>
+    [JsonIgnore] public bool HasPing => DetectedBy.Any(m => m.Protocol == DetectionProtocol.Ping) || PingStats.Responses > 0;
+    [JsonIgnore] public bool HasPrometheus => !string.IsNullOrWhiteSpace(Prometheus.Url);
     [JsonIgnore] public ServiceStats PrometheusStats { get; } = new();
     [JsonIgnore] public bool InterrogationInFlight { get; set; }
     [JsonIgnore] public string? InterrogationProgress { get; set; }
@@ -49,7 +82,33 @@ public class Device
     [JsonIgnore] public string? PresenceDetail { get; set; }
     [JsonIgnore] public bool PresenceCheckInFlight { get; set; }
 
-    [JsonIgnore] public DeviceStatus Status { get; set; } = DeviceStatus.Unknown;
+    /// <summary>Raw reachability from SNMP polling (or presence check for non-SNMP devices).</summary>
+    [JsonIgnore] public DeviceStatus PollStatus { get; set; } = DeviceStatus.Unknown;
+
+    /// <summary>
+    /// Overall status: Down when nothing answers, Warning when reachable but some checks
+    /// (SNMP, presence, services, Prometheus) fail, Up when everything responds.
+    /// Setting it sets the raw poll status.
+    /// </summary>
+    [JsonIgnore]
+    public DeviceStatus Status
+    {
+        get
+        {
+            if (IsSimulated) return PollStatus;
+            var results = new List<bool?>();
+            if (SnmpEnabled && SnmpMonitor.PollEnabled) results.Add(SnmpStats.IsUp);
+            if (HasPing && PingMonitor.PollEnabled) results.Add(PingStats.IsUp);
+            results.AddRange(Services.Where(s => s.PollEnabled).Select(s => s.Stats.IsUp));
+            if (Prometheus.Enabled && HasPrometheus && !Services.Any(s => s.IsPrometheusExporter))
+                results.Add(PrometheusStats.IsUp);
+            var known = results.Where(r => r.HasValue).Select(r => r!.Value).ToList();
+            if (known.Count == 0) return PollStatus;
+            if (!known.Any(r => r)) return DeviceStatus.Down;
+            return known.All(r => r) ? DeviceStatus.Up : DeviceStatus.Warning;
+        }
+        set => PollStatus = value;
+    }
     [JsonIgnore] public TimeSpan? Uptime { get; set; }
     [JsonIgnore] public DateTime? LastPolled { get; set; }
     [JsonIgnore] public string? LastError { get; set; }

@@ -41,6 +41,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -51,12 +62,12 @@
     },
     {
       "Id": "258366c7-4ed1-483e-98cf-53e8e812c33e",
-      "Name": "192.168.1.10",
+      "Name": "QR Code Server",
       "IpAddress": "192.168.1.10",
       "Community": "public",
       "SnmpVersion": "2c",
       "Port": 161,
-      "Role": "Unknown",
+      "Role": "Server",
       "SysDescr": null,
       "SysObjectId": null,
       "Location": null,
@@ -85,11 +96,35 @@
         "Enabled": true,
         "IntervalSeconds": 30
       },
-      "Services": [],
+      "Services": [
+        {
+          "Port": 5432,
+          "Name": "PostgreSQL",
+          "UserDefined": false,
+          "Banner": null,
+          "DiscoveredUtc": "2026-12-16T05:27:49.4723799Z",
+          "LastSeenUtc": "2026-12-16T05:57:52.8102299Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30
+        }
+      ],
       "LastInterrogated": null,
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -139,6 +174,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -188,6 +234,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -198,7 +255,7 @@
     },
     {
       "Id": "d308a182-6ca8-4585-b625-ad34962cda90",
-      "Name": "EWS1200-28T",
+      "Name": "Server Rack Network Switch",
       "IpAddress": "192.168.1.99",
       "Community": "public",
       "SnmpVersion": "2c",
@@ -224,7 +281,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet1",
-          "MaxUtil": 0
+          "MaxUtil": 0.0054096835173582936
         },
         {
           "IfIndex": 2,
@@ -236,7 +293,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet2",
-          "MaxUtil": 0
+          "MaxUtil": 0.003078930664930384
         },
         {
           "IfIndex": 3,
@@ -272,7 +329,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet5",
-          "MaxUtil": 0
+          "MaxUtil": 0.00307879467216237
         },
         {
           "IfIndex": 6,
@@ -284,7 +341,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet6",
-          "MaxUtil": 0
+          "MaxUtil": 0.0030834728233820313
         },
         {
           "IfIndex": 7,
@@ -452,7 +509,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet20",
-          "MaxUtil": 0
+          "MaxUtil": 0.011286882972593025
         },
         {
           "IfIndex": 21,
@@ -476,7 +533,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet22",
-          "MaxUtil": 0
+          "MaxUtil": 0.01312545079902687
         },
         {
           "IfIndex": 23,
@@ -488,7 +545,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet23",
-          "MaxUtil": 0
+          "MaxUtil": 0.011642803245037671
         },
         {
           "IfIndex": 24,
@@ -680,6 +737,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -729,6 +797,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -778,6 +857,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -827,6 +917,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -876,6 +977,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -886,7 +998,7 @@
     },
     {
       "Id": "eb229cad-f1e1-4a4f-9170-413d68e3a906",
-      "Name": "BRWDC567B7A5CBB",
+      "Name": "Brother Printer",
       "IpAddress": "192.168.1.137",
       "Community": "public",
       "SnmpVersion": "2c",
@@ -919,7 +1031,7 @@
           "Protocol": 1,
           "Port": null,
           "Url": null,
-          "Detail": "reply in 1 ms, TTL 255",
+          "Detail": "reply in 16 ms, TTL 255",
           "Name": null,
           "ProbeType": null,
           "DiscoveredUtc": "2026-12-16T04:32:47.0688942Z",
@@ -935,6 +1047,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -984,6 +1107,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1033,6 +1167,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1082,6 +1227,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1131,6 +1287,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1180,6 +1347,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1229,6 +1407,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1278,6 +1467,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1327,6 +1527,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1376,6 +1587,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1425,6 +1647,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1474,6 +1707,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {
@@ -1523,6 +1767,17 @@
       "Prometheus": {
         "Enabled": false,
         "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
         "IntervalSeconds": 30
       },
       "Credentials": {

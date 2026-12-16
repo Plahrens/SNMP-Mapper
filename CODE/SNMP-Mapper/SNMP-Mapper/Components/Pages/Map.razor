@@ -112,7 +112,7 @@
                     {
                         <circle r="28" fill="none" stroke="#0d6efd" stroke-width="3" />
                     }
-                    <circle r="21" fill="@RoleColor(d.Role)" stroke="@(d.Status == DeviceStatus.Up ? (unhealthy ? "#dc3545" : "#1f9d55") : d.Status == DeviceStatus.Down ? "#dc3545" : "#9aa0a6")" stroke-width="4" />
+                    stroke="@(d.Status == DeviceStatus.Up ? (unhealthy ? "#dc3545" : "#1f9d55") : d.Status == DeviceStatus.Warning ? "#ffc107" : d.Status == DeviceStatus.Down ? "#dc3545" : "#9aa0a6")"
                     <text text-anchor="middle" dy="5" font-size="15" font-weight="700" fill="white">@Fmt.RoleIcon(d.Role)</text>
                     <text text-anchor="middle" y="38" font-size="12" class="node-label">@d.Name</text>
                 </g>

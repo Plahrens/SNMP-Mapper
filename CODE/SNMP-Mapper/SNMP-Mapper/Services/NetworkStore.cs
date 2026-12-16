@@ -205,6 +205,33 @@ public class NetworkStore
         }
     }
 
+    /// <summary>Serializes the complete persisted state (devices, links, map annotations, settings).</summary>
+    public byte[] ExportBackup()
+    {
+        PersistModel model;
+        lock (_lock) model = new PersistModel { Devices = _devices.ToList(), Links = _links.ToList(), Annotations = _annotations.ToList(), Settings = Settings };
+        return JsonSerializer.SerializeToUtf8Bytes(model, JsonOpts);
+    }
+
+    /// <summary>Replaces all state with the contents of a backup file. Returns a summary.</summary>
+    public async Task<string> ImportBackupAsync(Stream json)
+    {
+        var model = await JsonSerializer.DeserializeAsync<PersistModel>(json)
+            ?? throw new InvalidDataException("File did not contain a backup.");
+        if (model.Devices is null && model.Links is null && model.Annotations is null)
+            throw new InvalidDataException("File is not a SNMP-Mapper backup.");
+        lock (_lock)
+        {
+            _devices = model.Devices ?? [];
+            _links = model.Links ?? [];
+            _annotations = model.Annotations ?? [];
+            if (model.Settings is not null) Settings = model.Settings;
+        }
+        Save();
+        NotifyChanged();
+        return $"Restored {_devices.Count} devices, {_links.Count} links, {_annotations.Count} map annotations.";
+    }
+
     private void Load()
     {
         try

@@ -59,11 +59,12 @@ public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService
     {
         sim.Tick(DateTime.UtcNow);
         var now = DateTime.UtcNow;
-        foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.Presence.Enabled && !d.PresenceCheckInFlight))
+        foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.PingMonitor.PollEnabled && !d.PingStats.InFlight
+            && (d.HasPing || (!d.SnmpEnabled && d.DetectedBy.Count == 0 && d.Services.Count == 0))))
         {
-            var interval = TimeSpan.FromSeconds(Math.Max(1, d.Presence.IntervalSeconds));
-            if (d.LastPresenceCheck is null || now - d.LastPresenceCheck >= interval)
-                _ = CheckPresenceAsync(d, ct);
+            var interval = TimeSpan.FromSeconds(Math.Max(5, d.PingMonitor.IntervalSeconds));
+            if (d.PingStats.LastCheck is null || now - d.PingStats.LastCheck >= interval)
+                _ = PingAsync(d, ct);
         }
         foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.Prometheus.Enabled && !string.IsNullOrWhiteSpace(d.Prometheus.Url)))
         {
@@ -73,13 +74,36 @@ public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService
         }
         foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.Services.Count > 0))
         {
-            var interval = TimeSpan.FromSeconds(Math.Max(5, d.Presence.IntervalSeconds));
-            foreach (var s in d.Services.Where(s => !s.Stats.InFlight && (s.Stats.LastCheck is null || now - s.Stats.LastCheck >= interval)))
+            foreach (var s in d.Services.Where(s => s.PollEnabled && !s.Stats.InFlight
+                && (s.Stats.LastCheck is null || now - s.Stats.LastCheck >= TimeSpan.FromSeconds(Math.Max(5, s.PollIntervalSeconds)))))
                 _ = CheckServiceAsync(d, s, ct);
         }
-        var devices = store.Devices.Where(d => !d.IsSimulated && d.SnmpEnabled).ToList();
+        var devices = store.Devices.Where(d => !d.IsSimulated && d.SnmpEnabled && d.SnmpMonitor.PollEnabled
+            && (d.SnmpStats.LastCheck is null || now - d.SnmpStats.LastCheck >= TimeSpan.FromSeconds(Math.Max(1, d.SnmpMonitor.IntervalSeconds) - 0.5))).ToList();
         await Parallel.ForEachAsync(devices, new ParallelOptions { MaxDegreeOfParallelism = 16, CancellationToken = ct },
             async (d, _) => await PollDeviceAsync(d));
+    }
+
+    /// <summary>ICMP-pings the device and records the result as the device's Ping service.</summary>
+    public async Task PingAsync(Device d, CancellationToken ct = default)
+    {
+        if (d.PingStats.InFlight) return;
+        d.PingStats.InFlight = true;
+        try
+        {
+            var r = await ReachabilityService.PingAsync(d.IpAddress, store.Settings.Protocols.PingTimeoutMs);
+            if (ct.IsCancellationRequested) return;
+            var was = d.PingStats.IsUp;
+            d.PingStats.Record(r.Success, r.RttMs, r.Success ? null : r.Detail, store.Settings.HistoryLength);
+            if (!d.SnmpEnabled)
+            {
+                d.ResponseTimeMs = r.RttMs;
+                d.LastPolled = DateTime.UtcNow;
+            }
+            if (was != d.PingStats.IsUp) store.NotifyChanged();
+        }
+        catch (Exception ex) { log.LogDebug(ex, "Ping of {Ip} failed", d.IpAddress); }
+        finally { d.PingStats.InFlight = false; }
     }
 
     /// <summary>Checks whether the device is present using the methods it was discovered with.</summary>
@@ -97,7 +121,6 @@ public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService
             d.LastPresenceCheck = DateTime.UtcNow;
             if (!d.SnmpEnabled)
             {
-                d.Status = r.Success ? DeviceStatus.Up : DeviceStatus.Down;
                 d.ResponseTimeMs = r.RttMs;
                 d.LastPolled = d.LastPresenceCheck;
                 d.LastError = r.Success ? null : r.Detail;
