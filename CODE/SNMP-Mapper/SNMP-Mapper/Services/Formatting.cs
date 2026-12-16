@@ -62,6 +62,8 @@ public static class Fmt
         "Firewall" => "F",
         "Server" => "H",
         "AccessPoint" => "W",
+        "VirtualMachine" => "V",
+        "PC" => "P",
         _ => "?"
     };
 }

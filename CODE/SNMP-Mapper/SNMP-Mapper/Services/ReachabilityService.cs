@@ -115,6 +115,10 @@ public class ReachabilityService(SnmpClient snmp, ILogger<ReachabilityService> l
         {
             return new(false, null, $"port {port} timeout");
         }
+        catch (OperationCanceledException)
+        {
+            return new(false, null, "cancelled");
+        }
         catch (SocketException ex)
         {
             return new(false, null, $"port {port} {ex.SocketErrorCode}");
@@ -139,6 +143,10 @@ public class ReachabilityService(SnmpClient snmp, ILogger<ReachabilityService> l
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             return new(false, null, "timeout");
+        }
+        catch (OperationCanceledException)
+        {
+            return new(false, null, "cancelled");
         }
         catch (HttpRequestException ex)
         {

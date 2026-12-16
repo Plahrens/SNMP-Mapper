@@ -2,6 +2,7 @@
 @inherits LiveComponentBase
 @inject TopologyService Topology
 @inject ReachabilityService Reach
+@inject IJSRuntime JS
 
 <PageTitle>Devices - SNMP-Mapper</PageTitle>
 
@@ -147,8 +148,9 @@
         Store.NotifyChanged();
     }
 
-    void Remove(Device d)
+    async Task Remove(Device d)
     {
+        if (!await JS.InvokeAsync<bool>("confirm", $"Delete device '{d.Name}' ({d.IpAddress}) and its links?")) return;
         if (selected?.Id == d.Id) selected = null;
         Store.RemoveDevice(d.Id);
     }

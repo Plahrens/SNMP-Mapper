@@ -24,6 +24,39 @@
         <div class="card"><div class="card-body"><LinkStatsPanel View="view" /></div></div>
     </div>
     <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">Link configuration</div>
+            <div class="card-body small">
+                <label class="form-label mb-1">Medium</label>
+                <select class="form-select form-select-sm mb-2" @bind="medium">
+                    <option value="@LinkMedium.Wired">Hard-wired (copper)</option>
+                    <option value="@LinkMedium.Fiber">Hard-wired (fiber)</option>
+                    <option value="@LinkMedium.Wifi">Wi-Fi</option>
+                </select>
+                <label class="form-label mb-1">Expected type / bandwidth</label>
+                <input class="form-control form-control-sm mb-1" list="link-types" @bind="expectedType" placeholder="e.g. 10G SFP+" />
+                <datalist id="link-types">
+                    @foreach (var t in LinkTypes.All)
+                    {
+                        <option value="@t.Name">@Fmt.Speed(t.Bps)</option>
+                    }
+                </datalist>
+                @if (LinkTypes.SpeedOf(expectedType) is long exp)
+                {
+                    <div class="mb-2 @(view.SpeedBps > 0 && view.SpeedBps < exp ? "text-danger" : "text-muted")">
+                        Expected @Fmt.Speed(exp), negotiated @Fmt.Speed(view.SpeedBps)
+                    </div>
+                }
+                <label class="form-label mb-1">Cable designator (A end)</label>
+                <input class="form-control form-control-sm mb-2" @bind="cableA" placeholder="e.g. PP1-24" />
+                <label class="form-label mb-1">Cable designator (B end)</label>
+                <input class="form-control form-control-sm mb-2" @bind="cableB" placeholder="e.g. C-0142" />
+                <label class="form-label mb-1">Notes</label>
+                <textarea class="form-control form-control-sm mb-2" rows="3" @bind="notes"></textarea>
+                <button class="btn btn-sm btn-primary" @onclick="SaveConfig">Save</button>
+                @if (saved) { <span class="text-success ms-2">Saved</span> }
+            </div>
+        </div>
         @foreach (var (dev, iface, label) in new[] { (view.A, view.IfA, "Endpoint A"), (view.B, view.IfB, "Endpoint B") })
         {
             <div class="card mb-3">
@@ -61,9 +94,36 @@
 @code {
     [Parameter] public Guid Id { get; set; }
     LinkView? view;
+    LinkMedium medium;
+    string? expectedType, cableA, cableB, notes;
+    bool saved;
 
-    protected override void OnParametersSet() => view = Store.GetLinkView(Id);
+    protected override void OnParametersSet()
+    {
+        view = Store.GetLinkView(Id);
+        if (view is null) return;
+        medium = view.Link.Medium;
+        expectedType = view.Link.ExpectedType;
+        cableA = view.Link.CableA;
+        cableB = view.Link.CableB;
+        notes = view.Link.Notes;
+    }
+
     protected override void OnDataChanged() => view = Store.GetLinkView(Id);
+
+    void SaveConfig()
+    {
+        if (view is null) return;
+        var l = view.Link;
+        l.Medium = medium;
+        l.ExpectedType = string.IsNullOrWhiteSpace(expectedType) ? null : expectedType.Trim();
+        l.CableA = string.IsNullOrWhiteSpace(cableA) ? null : cableA.Trim();
+        l.CableB = string.IsNullOrWhiteSpace(cableB) ? null : cableB.Trim();
+        l.Notes = string.IsNullOrWhiteSpace(notes) ? null : notes;
+        Store.Save();
+        Store.NotifyChanged();
+        saved = true;
+    }
 
     void Delete()
     {

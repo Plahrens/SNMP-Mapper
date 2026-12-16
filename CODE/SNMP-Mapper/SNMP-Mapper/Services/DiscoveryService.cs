@@ -4,9 +4,42 @@ using SNMP_Mapper.Models;
 
 namespace SNMP_Mapper.Services;
 
+public static class LocalSubnets
+{
+    /// <summary>Returns CIDR ranges (IPv4) for all active, non-loopback adapters. Prefixes shorter than /22 are narrowed to /24 around the host address.</summary>
+    public static List<string> Get()
+    {
+        var result = new List<string>();
+        try
+        {
+            foreach (var nic in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (nic.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up
+                    || nic.NetworkInterfaceType is System.Net.NetworkInformation.NetworkInterfaceType.Loopback
+                        or System.Net.NetworkInformation.NetworkInterfaceType.Tunnel) continue;
+                foreach (var ua in nic.GetIPProperties().UnicastAddresses)
+                {
+                    if (ua.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) continue;
+                    var b = ua.Address.GetAddressBytes();
+                    if (b[0] == 169 && b[1] == 254) continue; // APIPA
+                    var prefix = Math.Max(ua.PrefixLength, 22);
+                    if (ua.PrefixLength < 22) prefix = 24;
+                    var ip = (uint)(b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]);
+                    var mask = prefix == 0 ? 0u : uint.MaxValue << (32 - prefix);
+                    var net = ip & mask;
+                    var cidr = $"{net >> 24}.{(net >> 16) & 255}.{(net >> 8) & 255}.{net & 255}/{prefix}";
+                    if (!result.Contains(cidr)) result.Add(cidr);
+                }
+            }
+        }
+        catch { }
+        return result;
+    }
+}
+
 public class DiscoveryRequest
 {
-    public string Targets { get; set; } = "";
+    public string Targets { get; set; } = string.Join(Environment.NewLine, LocalSubnets.Get());
     public string Communities { get; set; } = "public";
     public string Version { get; set; } = "2c";
     public int Port { get; set; } = 161;
@@ -73,11 +106,15 @@ public class DiscoveryService(TopologyService topology, SnmpClient snmp, Reachab
 
                 await Parallel.ForEachAsync(batch, new ParallelOptions { MaxDegreeOfParallelism = req.Parallelism, CancellationToken = ct }, async (ip, token) =>
                 {
-                    var dev = await ProbeHostAsync(ip, communities, req, token);
+                    if (token.IsCancellationRequested) return;
+                    Device? dev;
+                    try { dev = await ProbeHostAsync(ip, communities, req, token); }
+                    catch (OperationCanceledException) { return; }
                     var n = Interlocked.Increment(ref _probed);
                     if (dev is not null) { discovered.Add(dev); found.Add(dev); Interlocked.Increment(ref _found); }
                     if (n % 16 == 0) Changed?.Invoke();
                 });
+                ct.ThrowIfCancellationRequested();
 
                 var next = new List<string>();
                 foreach (var dev in discovered.Where(d => d.SnmpEnabled))

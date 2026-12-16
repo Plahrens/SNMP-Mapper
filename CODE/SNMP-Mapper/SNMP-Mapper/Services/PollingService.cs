@@ -5,7 +5,7 @@ namespace SNMP_Mapper.Services;
 
 /// <summary>Periodically polls interface counters on all devices and refreshes neighbor tables.</summary>
 public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService topology, SimulationService sim,
-    ReachabilityService reach, PrometheusService prom, PostgresService pg, ILogger<PollingService> log) : BackgroundService
+    ReachabilityService reach, PrometheusService prom, PostgresService pg, MacResolverService macs, ILogger<PollingService> log) : BackgroundService
 {
     private readonly HashSet<Guid> _scraping = [];
 
@@ -28,6 +28,7 @@ public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService
     }
 
     private DateTime _lastNeighborRefresh = DateTime.UtcNow;
+    private DateTime _lastMacRefresh = DateTime.UtcNow.AddMinutes(-4);
 
     public DateTime? LastCycle { get; private set; }
 
@@ -43,6 +44,11 @@ public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService
                 {
                     _lastNeighborRefresh = DateTime.UtcNow;
                     _ = topology.RebuildTopologyAsync(stoppingToken);
+                }
+                if (DateTime.UtcNow - _lastMacRefresh > TimeSpan.FromMinutes(5))
+                {
+                    _lastMacRefresh = DateTime.UtcNow;
+                    _ = macs.ResolveAllAsync(stoppingToken);
                 }
             }
             catch (OperationCanceledException) { break; }

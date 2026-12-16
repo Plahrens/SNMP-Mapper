@@ -13,10 +13,13 @@
       "Location": null,
       "Contact": null,
       "ChassisId": null,
+      "MacAddress": "74:24:9f:bf:03:c1",
+      "MacSource": "ARP table of Server Rack Network Switch",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 613.078125,
-      "Y": 198.8311309814453,
+      "X": 603,
+      "Y": 199.7,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -30,13 +33,62 @@
           "ProbeType": null,
           "DiscoveredUtc": "2026-12-16T04:32:39.2974816Z",
           "Key": "PING"
+        },
+        {
+          "Protocol": 2,
+          "Port": 22,
+          "Url": null,
+          "Detail": "port 22 open (2 ms)",
+          "Name": "SSH",
+          "ProbeType": 3,
+          "DiscoveredUtc": "2026-12-16T08:30:44.9599137Z",
+          "Key": "TCP/22"
+        },
+        {
+          "Protocol": 3,
+          "Port": 80,
+          "Url": "http://{ip}:80/",
+          "Detail": "HTTP 200 OK",
+          "Name": "Web",
+          "ProbeType": 1,
+          "DiscoveredUtc": "2026-12-16T08:30:44.9690308Z",
+          "Key": "HTTP http://{ip}:80/"
         }
       ],
       "Presence": {
         "Enabled": true,
         "IntervalSeconds": 30
       },
-      "Services": [],
+      "Services": [
+        {
+          "Port": 22,
+          "Name": "SSH",
+          "UserDefined": true,
+          "Banner": "port 22 open (2 ms)",
+          "DiscoveredUtc": "2026-12-16T08:30:47.6082779Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.017811Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        },
+        {
+          "Port": 80,
+          "Name": "Web",
+          "UserDefined": true,
+          "Banner": "HTTP 200 OK",
+          "DiscoveredUtc": "2026-12-16T08:30:47.6082779Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.0178501Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        }
+      ],
       "LastInterrogated": null,
       "Prometheus": {
         "Enabled": false,
@@ -70,16 +122,19 @@
       "Community": "public",
       "SnmpVersion": "2c",
       "Port": 161,
-      "Role": "Server",
+      "Role": "VirtualMachine",
       "SysDescr": null,
       "SysObjectId": null,
       "Location": null,
       "Contact": null,
       "ChassisId": null,
+      "MacAddress": "bc:24:11:cd:ce:bc",
+      "MacSource": "Local ARP",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 40,
-      "Y": 498.8,
+      "X": 612.9878540039062,
+      "Y": 616.196533203125,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -88,11 +143,31 @@
           "Protocol": 1,
           "Port": null,
           "Url": null,
-          "Detail": "reply in 2 ms, TTL 64",
+          "Detail": "reply in 1 ms, TTL 64",
           "Name": null,
           "ProbeType": null,
           "DiscoveredUtc": "2026-12-16T04:32:39.3165521Z",
           "Key": "PING"
+        },
+        {
+          "Protocol": 2,
+          "Port": 22,
+          "Url": null,
+          "Detail": "port 22 open (3 ms)",
+          "Name": "SSH",
+          "ProbeType": 3,
+          "DiscoveredUtc": "2026-12-16T08:30:44.9600336Z",
+          "Key": "TCP/22"
+        },
+        {
+          "Protocol": 3,
+          "Port": 80,
+          "Url": "http://{ip}:80/",
+          "Detail": "HTTP 404 Not Found, server: nginx/1.24.0 (Ubuntu)",
+          "Name": "Web",
+          "ProbeType": 1,
+          "DiscoveredUtc": "2026-12-16T08:30:45.0240165Z",
+          "Key": "HTTP http://{ip}:80/"
         }
       ],
       "Presence": {
@@ -101,12 +176,40 @@
       },
       "Services": [
         {
+          "Port": 22,
+          "Name": "SSH",
+          "UserDefined": true,
+          "Banner": "port 22 open (3 ms)",
+          "DiscoveredUtc": "2026-12-16T08:30:47.9479455Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.0182209Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        },
+        {
+          "Port": 80,
+          "Name": "Web",
+          "UserDefined": true,
+          "Banner": "HTTP 404 Not Found, server: nginx/1.24.0 (Ubuntu)",
+          "DiscoveredUtc": "2026-12-16T08:30:47.9479455Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.018388Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        },
+        {
           "Port": 5432,
           "Name": "PostgreSQL",
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T05:27:49.4723799Z",
-          "LastSeenUtc": "2026-12-16T06:31:27.4533157Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.0187687Z",
           "IsPrometheusExporter": false,
           "Description": null,
           "PollEnabled": true,
@@ -148,132 +251,6 @@
       }
     },
     {
-      "Id": "d8702f05-1bf9-4268-9530-46e212fd722d",
-      "Name": "192.168.1.25",
-      "IpAddress": "192.168.1.25",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 40,
-      "Y": 124,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 2 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:39.3165636Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
-      "Id": "d8fd7861-91ab-4a84-ac2c-bb6334528354",
-      "Name": "192.168.1.24",
-      "IpAddress": "192.168.1.24",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 1160,
-      "Y": 676,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 190 ms, TTL 128",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:39.3449757Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
       "Id": "d308a182-6ca8-4585-b625-ad34962cda90",
       "Name": "Server Rack Network Switch",
       "IpAddress": "192.168.1.99",
@@ -286,10 +263,13 @@
       "Location": "Default Location",
       "Contact": "Default Contact",
       "ChassisId": "88:dc:96:5c:f9:7e",
+      "MacAddress": "88:dc:96:5c:f9:7e",
+      "MacSource": "Local ARP",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 611.2888793945312,
-      "Y": 309.0258483886719,
+      "X": 610.3,
+      "Y": 357.9,
       "Interfaces": [
         {
           "IfIndex": 1,
@@ -297,11 +277,25 @@
           "Description": "GigabitEthernet1",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7f",
+          "LearnedMacs": [
+            "10:59:32:7b:7c:e9",
+            "10:5f:ad:a8:6a:24",
+            "34:94:54:30:60:08",
+            "36:da:92:2a:68:f6",
+            "50:06:f5:4d:f5:78",
+            "6e:7d:44:f4:ea:f5",
+            "74:24:9f:bf:03:c1",
+            "98:a1:4a:be:08:35",
+            "aa:01:f8:32:3e:be",
+            "bc:d7:d4:f3:7a:e5",
+            "dc:56:7b:7a:5c:bb",
+            "e8:f6:73:8f:94:a5"
+          ],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet1",
-          "MaxUtil": 0.0021958918146577455
+          "MaxUtil": 0.002211715036672143
         },
         {
           "IfIndex": 2,
@@ -309,11 +303,14 @@
           "Description": "GigabitEthernet2",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:80",
+          "LearnedMacs": [
+            "00:d0:7c:12:5c:3c"
+          ],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet2",
-          "MaxUtil": 0.0015009452971888586
+          "MaxUtil": 0.0015309664515862685
         },
         {
           "IfIndex": 3,
@@ -321,6 +318,7 @@
           "Description": "GigabitEthernet3",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:81",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -333,6 +331,7 @@
           "Description": "GigabitEthernet4",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:82",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -345,11 +344,14 @@
           "Description": "GigabitEthernet5",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:83",
+          "LearnedMacs": [
+            "38:63:bb:2d:76:ec"
+          ],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet5",
-          "MaxUtil": 0.0015053810129975005
+          "MaxUtil": 0.0014820452909645686
         },
         {
           "IfIndex": 6,
@@ -357,11 +359,14 @@
           "Description": "GigabitEthernet6",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:84",
+          "LearnedMacs": [
+            "9c:b6:54:82:1f:44"
+          ],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet6",
-          "MaxUtil": 0.0015008124913263247
+          "MaxUtil": 0.0015309664515862685
         },
         {
           "IfIndex": 7,
@@ -369,6 +374,7 @@
           "Description": "GigabitEthernet7",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:85",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -381,6 +387,7 @@
           "Description": "GigabitEthernet8",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:86",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -393,6 +400,7 @@
           "Description": "GigabitEthernet9",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:87",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -405,6 +413,7 @@
           "Description": "GigabitEthernet10",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:88",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -417,6 +426,7 @@
           "Description": "GigabitEthernet11",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:89",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -429,6 +439,7 @@
           "Description": "GigabitEthernet12",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:8a",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -441,6 +452,7 @@
           "Description": "GigabitEthernet13",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:8b",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -453,6 +465,7 @@
           "Description": "GigabitEthernet14",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:8c",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -465,6 +478,7 @@
           "Description": "GigabitEthernet15",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:8d",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -477,6 +491,7 @@
           "Description": "GigabitEthernet16",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:8e",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -489,6 +504,7 @@
           "Description": "GigabitEthernet17",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:8f",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -501,6 +517,7 @@
           "Description": "GigabitEthernet18",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:90",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -513,6 +530,7 @@
           "Description": "GigabitEthernet19",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:91",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -525,11 +543,14 @@
           "Description": "GigabitEthernet20",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:92",
+          "LearnedMacs": [
+            "40:a8:f0:21:4c:6b"
+          ],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet20",
-          "MaxUtil": 0.009013162033780081
+          "MaxUtil": 0.008665027637182156
         },
         {
           "IfIndex": 21,
@@ -537,6 +558,7 @@
           "Description": "GigabitEthernet21",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:93",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -549,11 +571,16 @@
           "Description": "GigabitEthernet22",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:94",
+          "LearnedMacs": [
+            "38:63:bb:33:f9:ec",
+            "bc:24:11:b5:9c:89",
+            "bc:24:11:cd:ce:bc"
+          ],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet22",
-          "MaxUtil": 0.009360369680789456
+          "MaxUtil": 0.008937364293838717
         },
         {
           "IfIndex": 23,
@@ -561,11 +588,14 @@
           "Description": "GigabitEthernet23",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:95",
+          "LearnedMacs": [
+            "30:9c:23:4d:7d:c8"
+          ],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet23",
-          "MaxUtil": 0.009581996104186504
+          "MaxUtil": 0.009007528936708644
         },
         {
           "IfIndex": 24,
@@ -573,6 +603,7 @@
           "Description": "GigabitEthernet24",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:96",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -585,6 +616,7 @@
           "Description": "GigabitEthernet25",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:97",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -597,6 +629,7 @@
           "Description": "GigabitEthernet26",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:98",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -609,6 +642,7 @@
           "Description": "GigabitEthernet27",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:99",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -621,6 +655,7 @@
           "Description": "GigabitEthernet28",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:9a",
+          "LearnedMacs": [],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": false,
@@ -633,6 +668,7 @@
           "Description": "LAG1",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7e",
+          "LearnedMacs": [],
           "SpeedBps": 0,
           "AdminUp": true,
           "OperUp": false,
@@ -645,6 +681,7 @@
           "Description": "LAG2",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7e",
+          "LearnedMacs": [],
           "SpeedBps": 0,
           "AdminUp": true,
           "OperUp": false,
@@ -657,6 +694,7 @@
           "Description": "LAG3",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7e",
+          "LearnedMacs": [],
           "SpeedBps": 0,
           "AdminUp": true,
           "OperUp": false,
@@ -669,6 +707,7 @@
           "Description": "LAG4",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7e",
+          "LearnedMacs": [],
           "SpeedBps": 0,
           "AdminUp": true,
           "OperUp": false,
@@ -681,6 +720,7 @@
           "Description": "LAG5",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7e",
+          "LearnedMacs": [],
           "SpeedBps": 0,
           "AdminUp": true,
           "OperUp": false,
@@ -693,6 +733,7 @@
           "Description": "LAG6",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7e",
+          "LearnedMacs": [],
           "SpeedBps": 0,
           "AdminUp": true,
           "OperUp": false,
@@ -705,6 +746,7 @@
           "Description": "LAG7",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7e",
+          "LearnedMacs": [],
           "SpeedBps": 0,
           "AdminUp": true,
           "OperUp": false,
@@ -717,6 +759,7 @@
           "Description": "LAG8",
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7e",
+          "LearnedMacs": [],
           "SpeedBps": 0,
           "AdminUp": true,
           "OperUp": false,
@@ -741,81 +784,67 @@
           "Protocol": 1,
           "Port": null,
           "Url": null,
-          "Detail": "reply in 3 ms, TTL 64",
+          "Detail": "reply in 2 ms, TTL 64",
           "Name": null,
           "ProbeType": null,
           "DiscoveredUtc": "2026-12-16T04:32:43.7098759Z",
           "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
-      "Id": "24ebcf82-0451-45e6-b8c7-bad707699b33",
-      "Name": "192.168.1.74",
-      "IpAddress": "192.168.1.74",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 189.7,
-      "Y": 28.6,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
+        },
         {
-          "Protocol": 1,
-          "Port": null,
+          "Protocol": 2,
+          "Port": 23,
           "Url": null,
-          "Detail": "reply in 99 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:42.2400303Z",
-          "Key": "PING"
+          "Detail": "port 23 open (5 ms)",
+          "Name": "Telnet",
+          "ProbeType": 4,
+          "DiscoveredUtc": "2026-12-16T08:31:01.914089Z",
+          "Key": "TCP/23"
+        },
+        {
+          "Protocol": 3,
+          "Port": 80,
+          "Url": "http://{ip}:80/",
+          "Detail": "HTTP 200 OK, server: Hydra/0.1.8",
+          "Name": "Web",
+          "ProbeType": 1,
+          "DiscoveredUtc": "2026-12-16T08:31:01.9806497Z",
+          "Key": "HTTP http://{ip}:80/"
         }
       ],
       "Presence": {
         "Enabled": true,
         "IntervalSeconds": 30
       },
-      "Services": [],
+      "Services": [
+        {
+          "Port": 23,
+          "Name": "Telnet",
+          "UserDefined": true,
+          "Banner": "port 23 open (5 ms)",
+          "DiscoveredUtc": "2026-12-16T08:31:04.8219073Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.0188068Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        },
+        {
+          "Port": 80,
+          "Name": "Web",
+          "UserDefined": true,
+          "Banner": null,
+          "DiscoveredUtc": "2026-12-16T08:01:14.9519356Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.0193691Z",
+          "IsPrometheusExporter": false,
+          "Description": "admin password",
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        }
+      ],
       "LastInterrogated": null,
       "Prometheus": {
         "Enabled": false,
@@ -844,21 +873,24 @@
     },
     {
       "Id": "fd678556-12e5-40a9-a06d-7050b78f32ff",
-      "Name": "Paul-Laptop.lan",
+      "Name": "Paul-Laptop",
       "IpAddress": "192.168.1.141",
       "Community": "public",
       "SnmpVersion": "2c",
       "Port": 161,
-      "Role": "Unknown",
+      "Role": "PC",
       "SysDescr": null,
       "SysObjectId": null,
       "Location": null,
       "Contact": null,
       "ChassisId": null,
+      "MacAddress": "10:5f:ad:a8:6a:24",
+      "MacSource": "ARP table of Server Rack Network Switch",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 959.5142211914062,
-      "Y": 253.7515106201172,
+      "X": 929.5,
+      "Y": 83.6,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -906,132 +938,6 @@
       }
     },
     {
-      "Id": "5a4dd7dc-cdee-4d55-9355-53b112b5608e",
-      "Name": "192.168.1.108",
-      "IpAddress": "192.168.1.108",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 40,
-      "Y": 300.7,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 1 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:43.7137257Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
-      "Id": "3998b0b8-c2f8-4592-b216-2007612cab0e",
-      "Name": "192.168.1.115",
-      "IpAddress": "192.168.1.115",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 307.7684326171875,
-      "Y": 516.4426879882812,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 14 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:43.7180032Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
       "Id": "eb229cad-f1e1-4a4f-9170-413d68e3a906",
       "Name": "Brother Printer",
       "IpAddress": "192.168.1.137",
@@ -1044,10 +950,13 @@
       "Location": "",
       "Contact": "",
       "ChassisId": null,
+      "MacAddress": "dc:56:7b:7a:5c:bb",
+      "MacSource": "Local ARP",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 1160,
-      "Y": 760,
+      "X": 933.2,
+      "Y": 184.5,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": true,
@@ -1066,7 +975,7 @@
           "Protocol": 1,
           "Port": null,
           "Url": null,
-          "Detail": "reply in 2 ms, TTL 255",
+          "Detail": "reply in 102 ms, TTL 255",
           "Name": null,
           "ProbeType": null,
           "DiscoveredUtc": "2026-12-16T04:32:47.0688942Z",
@@ -1105,258 +1014,6 @@
       }
     },
     {
-      "Id": "13d1584c-a644-4606-a84f-a6e0161d04a2",
-      "Name": "192.168.1.136",
-      "IpAddress": "192.168.1.136",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 609.1265258789062,
-      "Y": 24.81574821472168,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 48 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:45.7430779Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
-      "Id": "f6bde1ee-8387-43c3-beeb-b4e872a67023",
-      "Name": "192.168.1.154",
-      "IpAddress": "192.168.1.154",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 40,
-      "Y": 760,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 2 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:45.7744661Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
-      "Id": "dac7dab6-0acc-416f-a020-cd4d2e7145dd",
-      "Name": "192.168.1.160",
-      "IpAddress": "192.168.1.160",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 1187.2,
-      "Y": 499,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 3 ms, TTL 128",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:47.7277327Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
-      "Id": "c28a30e0-6ae9-4297-87b9-1fbfaee7f874",
-      "Name": "192.168.1.197",
-      "IpAddress": "192.168.1.197",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 154.7,
-      "Y": 760,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 25 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:49.7359418Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
       "Id": "9c380c4d-6fd0-4452-a347-ef6941c1c5f5",
       "Name": "PMX-3",
       "IpAddress": "192.168.1.252",
@@ -1369,199 +1026,13 @@
       "Location": null,
       "Contact": null,
       "ChassisId": null,
+      "MacAddress": "30:9c:23:4d:7d:c8",
+      "MacSource": "Local ARP",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 1044.9,
-      "Y": 760,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 2 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:51.7518724Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
-      "Id": "ea1dda03-1bf4-47e9-8720-63ed6dfaaa50",
-      "Name": "192.168.1.225",
-      "IpAddress": "192.168.1.225",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 361.1,
-      "Y": 40,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 2 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:51.7521824Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
-      "Id": "15994987-e414-4eae-9ae3-178b89a65e2b",
-      "Name": "PMX-1",
-      "IpAddress": "192.168.1.250",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Server",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 599.7,
-      "Y": 760,
-      "Interfaces": [],
-      "Neighbors": [],
-      "SnmpEnabled": false,
-      "DetectedBy": [
-        {
-          "Protocol": 1,
-          "Port": null,
-          "Url": null,
-          "Detail": "reply in 2 ms, TTL 64",
-          "Name": null,
-          "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:51.7517379Z",
-          "Key": "PING"
-        }
-      ],
-      "Presence": {
-        "Enabled": true,
-        "IntervalSeconds": 30
-      },
-      "Services": [],
-      "LastInterrogated": null,
-      "Prometheus": {
-        "Enabled": false,
-        "Url": "",
-        "IntervalSeconds": 30,
-        "Description": null,
-        "FeedHealth": true
-      },
-      "PingMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "SnmpMonitor": {
-        "PollEnabled": true,
-        "Description": null,
-        "IntervalSeconds": 30,
-        "FeedHealth": true
-      },
-      "Credentials": {
-        "Community": "public",
-        "Version": "2c",
-        "Port": 161
-      }
-    },
-    {
-      "Id": "6a53ffcf-2d91-4fb0-a09c-22d1ccc7dc54",
-      "Name": "192.168.1.253",
-      "IpAddress": "192.168.1.253",
-      "Community": "public",
-      "SnmpVersion": "2c",
-      "Port": 161,
-      "Role": "Unknown",
-      "SysDescr": null,
-      "SysObjectId": null,
-      "Location": null,
-      "Contact": null,
-      "ChassisId": null,
-      "IsSimulated": false,
-      "ManuallyAdded": false,
-      "X": 1161.1,
-      "Y": 40.9,
+      "X": 704.3,
+      "Y": 482.3,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -1573,7 +1044,7 @@
           "Detail": "reply in 1 ms, TTL 64",
           "Name": null,
           "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:51.751947Z",
+          "DiscoveredUtc": "2026-12-16T04:32:51.7518724Z",
           "Key": "PING"
         }
       ],
@@ -1581,7 +1052,22 @@
         "Enabled": true,
         "IntervalSeconds": 30
       },
-      "Services": [],
+      "Services": [
+        {
+          "Port": 8006,
+          "Name": "Proxmox",
+          "UserDefined": false,
+          "Banner": null,
+          "DiscoveredUtc": "2026-12-16T07:45:45.5130778Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.0201297Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        }
+      ],
       "LastInterrogated": null,
       "Prometheus": {
         "Enabled": false,
@@ -1621,10 +1107,13 @@
       "Location": null,
       "Contact": null,
       "ChassisId": null,
+      "MacAddress": "40:a8:f0:21:4c:6b",
+      "MacSource": "Local ARP",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 838.9,
-      "Y": 760,
+      "X": 613.2,
+      "Y": 483,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -1644,7 +1133,22 @@
         "Enabled": true,
         "IntervalSeconds": 30
       },
-      "Services": [],
+      "Services": [
+        {
+          "Port": 8006,
+          "Name": "Proxmox",
+          "UserDefined": false,
+          "Banner": null,
+          "DiscoveredUtc": "2026-12-16T07:45:25.2411743Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.0178111Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        }
+      ],
       "LastInterrogated": null,
       "Prometheus": {
         "Enabled": false,
@@ -1672,9 +1176,90 @@
       }
     },
     {
-      "Id": "5229478c-7d76-4a94-8124-f946b1a08bb8",
-      "Name": "192.168.1.235",
-      "IpAddress": "192.168.1.235",
+      "Id": "9362adea-62b7-4cc7-87db-d4dcfcae7c81",
+      "Name": "PMX-1",
+      "IpAddress": "192.168.1.250",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Server",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "MacAddress": "38:63:bb:33:f9:ec",
+      "MacSource": "Local ARP",
+      "Vendor": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 524.1406860351562,
+      "Y": 481.8680725097656,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 1 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T08:15:43.2433314Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [
+        {
+          "Port": 8006,
+          "Name": "Proxmox",
+          "UserDefined": false,
+          "Banner": null,
+          "DiscoveredUtc": "2026-12-16T08:16:10.7708728Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.0184845Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        }
+      ],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30,
+        "Description": null,
+        "FeedHealth": true
+      },
+      "PingMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30,
+        "FeedHealth": true
+      },
+      "SnmpMonitor": {
+        "PollEnabled": true,
+        "Description": null,
+        "IntervalSeconds": 30,
+        "FeedHealth": true
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "6802a568-4236-4cdd-a4b0-90f54bd2cf61",
+      "Name": "192.168.1.24",
+      "IpAddress": "192.168.1.24",
       "Community": "public",
       "SnmpVersion": "2c",
       "Port": 161,
@@ -1684,10 +1269,13 @@
       "Location": null,
       "Contact": null,
       "ChassisId": null,
+      "MacAddress": "44:67:55:72:65:91",
+      "MacSource": "Local ARP",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 1160,
-      "Y": 124.3,
+      "X": null,
+      "Y": null,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -1696,10 +1284,10 @@
           "Protocol": 1,
           "Port": null,
           "Url": null,
-          "Detail": "reply in 180 ms, TTL 64",
+          "Detail": "reply in 89 ms, TTL 128",
           "Name": null,
           "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:51.752135Z",
+          "DiscoveredUtc": "2026-12-16T08:30:45.0765479Z",
           "Key": "PING"
         }
       ],
@@ -1735,9 +1323,9 @@
       }
     },
     {
-      "Id": "4396377c-3a16-465b-9652-d1f0453b9df7",
-      "Name": "192.168.1.223",
-      "IpAddress": "192.168.1.223",
+      "Id": "19e2f3e2-0ee7-4be3-be99-e5a9f9ac510f",
+      "Name": "192.168.1.25",
+      "IpAddress": "192.168.1.25",
       "Community": "public",
       "SnmpVersion": "2c",
       "Port": 161,
@@ -1747,10 +1335,13 @@
       "Location": null,
       "Contact": null,
       "ChassisId": null,
+      "MacAddress": "50:06:f5:4d:f5:78",
+      "MacSource": "Local ARP",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 40,
-      "Y": 40,
+      "X": null,
+      "Y": null,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -1759,10 +1350,10 @@
           "Protocol": 1,
           "Port": null,
           "Url": null,
-          "Detail": "reply in 96 ms, TTL 255",
+          "Detail": "reply in 1 ms, TTL 64",
           "Name": null,
           "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T04:32:51.8446897Z",
+          "DiscoveredUtc": "2026-12-16T08:30:45.0217524Z",
           "Key": "PING"
         }
       ],
@@ -1798,9 +1389,9 @@
       }
     },
     {
-      "Id": "b7630fa4-ee97-4077-8c26-6aed7d5d6fac",
-      "Name": "192.168.1.116",
-      "IpAddress": "192.168.1.116",
+      "Id": "5827eb67-524d-4c7c-b690-7e0bcafe922d",
+      "Name": "ChargePoint Charger",
+      "IpAddress": "192.168.1.74",
       "Community": "public",
       "SnmpVersion": "2c",
       "Port": 161,
@@ -1810,10 +1401,13 @@
       "Location": null,
       "Contact": null,
       "ChassisId": null,
+      "MacAddress": "00:24:b1:0e:63:8e",
+      "MacSource": "Local ARP",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 1016.2,
-      "Y": 40,
+      "X": null,
+      "Y": null,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -1822,18 +1416,43 @@
           "Protocol": 1,
           "Port": null,
           "Url": null,
-          "Detail": "reply in 180 ms, TTL 64",
+          "Detail": "reply in 3 ms, TTL 64",
           "Name": null,
           "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T06:12:41.8961341Z",
+          "DiscoveredUtc": "2026-12-16T08:30:56.9761416Z",
           "Key": "PING"
+        },
+        {
+          "Protocol": 2,
+          "Port": 23,
+          "Url": null,
+          "Detail": "port 23 open (5 ms)",
+          "Name": "Telnet",
+          "ProbeType": 4,
+          "DiscoveredUtc": "2026-12-16T08:30:56.9777302Z",
+          "Key": "TCP/23"
         }
       ],
       "Presence": {
         "Enabled": true,
         "IntervalSeconds": 30
       },
-      "Services": [],
+      "Services": [
+        {
+          "Port": 23,
+          "Name": "Telnet",
+          "UserDefined": true,
+          "Banner": "port 23 open (5 ms)",
+          "DiscoveredUtc": "2026-12-16T08:31:01.1162443Z",
+          "LastSeenUtc": "2026-12-16T08:36:43.0206602Z",
+          "IsPrometheusExporter": false,
+          "Description": null,
+          "PollEnabled": true,
+          "PollIntervalSeconds": 30,
+          "Postgres": null,
+          "IsPostgres": false
+        }
+      ],
       "LastInterrogated": null,
       "Prometheus": {
         "Enabled": false,
@@ -1861,9 +1480,9 @@
       }
     },
     {
-      "Id": "4f88b9e1-e983-46e4-960a-b0ec265e7bdf",
-      "Name": "192.168.1.167",
-      "IpAddress": "192.168.1.167",
+      "Id": "b23a5bc3-4e47-48ca-9479-c6e8562fd7c6",
+      "Name": "192.168.1.115",
+      "IpAddress": "192.168.1.115",
       "Community": "public",
       "SnmpVersion": "2c",
       "Port": 161,
@@ -1873,10 +1492,13 @@
       "Location": null,
       "Contact": null,
       "ChassisId": null,
+      "MacAddress": "bc:d7:d4:f3:7a:e5",
+      "MacSource": "Local ARP",
+      "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 40,
-      "Y": 679.4,
+      "X": null,
+      "Y": null,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -1885,10 +1507,10 @@
           "Protocol": 1,
           "Port": null,
           "Url": null,
-          "Detail": "reply in 253 ms, TTL 64",
+          "Detail": "reply in 4 ms, TTL 64",
           "Name": null,
           "ProbeType": null,
-          "DiscoveredUtc": "2026-12-16T06:12:45.9921649Z",
+          "DiscoveredUtc": "2026-12-16T08:31:02.3649606Z",
           "Key": "PING"
         }
       ],
@@ -1932,15 +1554,121 @@
       "DeviceBId": "5c7779fa-c106-4ea1-8be5-04a412c41141",
       "IfIndexB": null,
       "Source": "Manual",
-      "Label": null
+      "Label": null,
+      "Medium": 2,
+      "CableA": null,
+      "CableB": null,
+      "Notes": null,
+      "ExpectedType": "Wi-Fi 5 (802.11ac)"
+    },
+    {
+      "Id": "5815e9cc-57de-416f-909f-a5ea41527bf8",
+      "DeviceAId": "eb229cad-f1e1-4a4f-9170-413d68e3a906",
+      "IfIndexA": null,
+      "DeviceBId": "5c7779fa-c106-4ea1-8be5-04a412c41141",
+      "IfIndexB": null,
+      "Source": "Manual",
+      "Label": null,
+      "Medium": 2,
+      "CableA": null,
+      "CableB": null,
+      "Notes": null,
+      "ExpectedType": "Wi-Fi 5 (802.11ac)"
+    },
+    {
+      "Id": "a617fdea-dac9-43a4-85b7-d3d4bc1b8a6d",
+      "DeviceAId": "d308a182-6ca8-4585-b625-ad34962cda90",
+      "IfIndexA": 20,
+      "DeviceBId": "d76d33a8-fda1-4614-8aa3-39af3834748b",
+      "IfIndexB": null,
+      "Source": "MAC",
+      "Label": null,
+      "Medium": 0,
+      "CableA": null,
+      "CableB": null,
+      "Notes": null,
+      "ExpectedType": null
+    },
+    {
+      "Id": "11cfbac8-64bd-47f9-80a2-667d28cbe36d",
+      "DeviceAId": "d308a182-6ca8-4585-b625-ad34962cda90",
+      "IfIndexA": 23,
+      "DeviceBId": "9c380c4d-6fd0-4452-a347-ef6941c1c5f5",
+      "IfIndexB": null,
+      "Source": "MAC",
+      "Label": null,
+      "Medium": 0,
+      "CableA": null,
+      "CableB": null,
+      "Notes": null,
+      "ExpectedType": null
+    },
+    {
+      "Id": "553a9dbe-0c03-465b-8f9d-8ed2463cc68d",
+      "DeviceAId": "d308a182-6ca8-4585-b625-ad34962cda90",
+      "IfIndexA": 22,
+      "DeviceBId": "9362adea-62b7-4cc7-87db-d4dcfcae7c81",
+      "IfIndexB": null,
+      "Source": "Manual",
+      "Label": null,
+      "Medium": 0,
+      "CableA": null,
+      "CableB": null,
+      "Notes": null,
+      "ExpectedType": null
     }
   ],
-  "Annotations": [],
+  "Annotations": [
+    {
+      "Id": "63b486d8-a1d8-476e-a915-cef94a1bc26c",
+      "Kind": 1,
+      "X": 472.83843994140625,
+      "Y": 431.3507995605469,
+      "W": 286.39007568359375,
+      "H": 117.92532348632812,
+      "Text": null,
+      "Color": "#334155",
+      "FontSize": 16
+    },
+    {
+      "Id": "b790ab77-6a86-40ee-95b6-289364f7ccb0",
+      "Kind": 0,
+      "X": 767.0902099609375,
+      "Y": 491.9981384277344,
+      "W": 0,
+      "H": 0,
+      "Text": "Proxmox Cluster",
+      "Color": "#334155",
+      "FontSize": 16
+    },
+    {
+      "Id": "756110e8-7674-44cd-8279-692e2d390a36",
+      "Kind": 1,
+      "X": 310.1818542480469,
+      "Y": 559.6622314453125,
+      "W": 613.8230285644531,
+      "H": 206.998779296875,
+      "Text": null,
+      "Color": "#334155",
+      "FontSize": 16
+    },
+    {
+      "Id": "0295b889-382f-4b2d-97d6-8ac8842ad8c2",
+      "Kind": 0,
+      "X": 938.351318359375,
+      "Y": 663.16162109375,
+      "W": 0,
+      "H": 0,
+      "Text": "Proxmox VMs",
+      "Color": "#334155",
+      "FontSize": 16
+    }
+  ],
   "Settings": {
     "Protocols": {
       "PingEnabled": true,
       "PingTimeoutMs": 1000,
-      "TcpEnabled": false,
+      "TcpEnabled": true,
       "TcpTimeoutMs": 1000,
       "HttpTimeoutMs": 2000,
       "HttpIgnoreCertificateErrors": true,
@@ -1995,6 +1723,26 @@
           "IsWeb": false,
           "Scheme": "http",
           "UrlTemplate": "http://{ip}:3389/"
+        },
+        {
+          "Enabled": true,
+          "Name": "Modbus",
+          "Port": 502,
+          "Type": 0,
+          "Path": "/",
+          "IsWeb": false,
+          "Scheme": "http",
+          "UrlTemplate": "http://{ip}:502/"
+        },
+        {
+          "Enabled": true,
+          "Name": "TC3 ADS",
+          "Port": 851,
+          "Type": 0,
+          "Path": "/",
+          "IsWeb": false,
+          "Scheme": "http",
+          "UrlTemplate": "http://{ip}:851/"
         }
       ]
     },

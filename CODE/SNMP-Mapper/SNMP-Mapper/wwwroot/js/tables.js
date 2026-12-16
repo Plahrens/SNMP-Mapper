@@ -20,7 +20,20 @@
         return n;
     }
 
+    const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\/(\d{1,2}))?(?::(\d+))?/;
+
+    function ipKey(v) {
+        const m = IPV4.exec(v);
+        if (!m) return null;
+        return m.slice(1, 5).reduce((n, o) => n * 256 + Math.min(255, +o), 0) * 1e6
+            + (m[5] ? +m[5] * 1e4 : 0) + (m[6] ? +m[6] : 0);
+    }
+
     function compare(a, b) {
+        const ia = ipKey(a), ib = ipKey(b);
+        if (ia !== null && ib !== null) return ia - ib;
+        if (ia !== null) return -1;
+        if (ib !== null) return 1;
         const na = parse(a), nb = parse(b);
         if (na !== null && nb !== null) return na - nb;
         if (na !== null) return -1;

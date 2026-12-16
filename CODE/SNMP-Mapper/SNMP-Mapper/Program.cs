@@ -24,6 +24,7 @@ builder.Services.AddSingleton<PrometheusService>();
 builder.Services.AddSingleton<PostgresService>();
 builder.Services.AddSingleton<InterrogationService>();
 builder.Services.AddSingleton<TopologyService>();
+builder.Services.AddSingleton<MacResolverService>();
 builder.Services.AddSingleton<DiscoveryService>();
 builder.Services.AddSingleton<SimulationService>();
 builder.Services.AddSingleton<PollingService>();

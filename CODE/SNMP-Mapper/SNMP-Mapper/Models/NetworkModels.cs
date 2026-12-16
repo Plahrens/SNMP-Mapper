@@ -24,6 +24,9 @@ public class Device
     public string? Location { get; set; }
     public string? Contact { get; set; }
     public string? ChassisId { get; set; }
+    public string? MacAddress { get; set; }
+    public string? MacSource { get; set; }
+    public string? Vendor { get; set; }
     public bool IsSimulated { get; set; }
     public bool ManuallyAdded { get; set; }
     public double? X { get; set; }
@@ -130,6 +133,8 @@ public class NetInterface
     public string Description { get; set; } = "";
     public string? Alias { get; set; }
     public string? MacAddress { get; set; }
+    /// <summary>MAC addresses the bridge learned on this port (forwarding database).</summary>
+    public List<string> LearnedMacs { get; set; } = [];
     public long SpeedBps { get; set; }
     public bool AdminUp { get; set; } = true;
     public bool OperUp { get; set; }
@@ -214,6 +219,13 @@ public class Link
     public int? IfIndexB { get; set; }
     public string Source { get; set; } = "Manual";
     public string? Label { get; set; }
+    public LinkMedium Medium { get; set; } = LinkMedium.Wired;
+    public string? CableA { get; set; }
+    public string? CableB { get; set; }
+    public string? Notes { get; set; }
+    public string? ExpectedType { get; set; }
+
+    [JsonIgnore] public long? ExpectedSpeedBps => LinkTypes.SpeedOf(ExpectedType);
 
     public bool SameEndpoints(Link other)
     {
@@ -224,6 +236,34 @@ public class Link
 }
 
 public enum DetectionProtocol { Snmp, Ping, Tcp, Http }
+
+public enum LinkMedium { Wired, Fiber, Wifi }
+
+public static class LinkTypes
+{
+    public static readonly (string Name, long Bps, LinkMedium Medium)[] All =
+    [
+        ("10BASE-T", 10_000_000, LinkMedium.Wired),
+        ("100BASE-TX", 100_000_000, LinkMedium.Wired),
+        ("1000BASE-T", 1_000_000_000, LinkMedium.Wired),
+        ("2.5GBASE-T", 2_500_000_000, LinkMedium.Wired),
+        ("5GBASE-T", 5_000_000_000, LinkMedium.Wired),
+        ("10GBASE-T", 10_000_000_000, LinkMedium.Wired),
+        ("1G SFP", 1_000_000_000, LinkMedium.Fiber),
+        ("10G SFP+", 10_000_000_000, LinkMedium.Fiber),
+        ("25G SFP28", 25_000_000_000, LinkMedium.Fiber),
+        ("40G QSFP+", 40_000_000_000, LinkMedium.Fiber),
+        ("100G QSFP28", 100_000_000_000, LinkMedium.Fiber),
+        ("10G DAC", 10_000_000_000, LinkMedium.Wired),
+        ("Wi-Fi 4 (802.11n)", 600_000_000, LinkMedium.Wifi),
+        ("Wi-Fi 5 (802.11ac)", 1_300_000_000, LinkMedium.Wifi),
+        ("Wi-Fi 6 (802.11ax)", 2_400_000_000, LinkMedium.Wifi),
+        ("Wi-Fi 7 (802.11be)", 5_800_000_000, LinkMedium.Wifi),
+    ];
+
+    public static long? SpeedOf(string? name) =>
+        All.FirstOrDefault(t => t.Name == name) is { Name: not null } t ? t.Bps : null;
+}
 
 /// <summary>A method by which a device was found and which can be reused to check that it is present.</summary>
 public class DetectionMethod

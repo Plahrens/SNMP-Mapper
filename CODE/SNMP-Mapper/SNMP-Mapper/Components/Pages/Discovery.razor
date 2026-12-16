@@ -15,7 +15,10 @@
             <div class="card-header">SNMP scan</div>
             <div class="card-body">
                 <div class="mb-2">
-                    <label class="form-label small">Targets (IPs, hostnames, CIDR ranges like 10.0.0.0/24, or ranges like 10.0.0.1-50)</label>
+                    <div class="d-flex align-items-end mb-1">
+                        <label class="form-label small mb-0">Targets (IPs, hostnames, CIDR ranges like 10.0.0.0/24, or ranges like 10.0.0.1-50)</label>
+                        <button type="button" class="btn btn-sm btn-link ms-auto py-0" @onclick="UseLocalSubnets">Use local subnets</button>
+                    </div>
                     <textarea class="form-control form-control-sm" rows="4" @bind="req.Targets" placeholder="192.168.1.0/24&#10;10.10.0.1"></textarea>
                 </div>
                 <div class="mb-2">
@@ -83,6 +86,8 @@
 
 @code {
     DiscoveryRequest req = new();
+
+    void UseLocalSubnets() => req.Targets = string.Join(Environment.NewLine, LocalSubnets.Get());
     bool rebuilding;
     string? info;
 

@@ -5,6 +5,8 @@
 @inject ReachabilityService Reach
 @inject InterrogationService Interrogator
 @inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject MacResolverService Macs
 
 <PageTitle>@(device?.Name ?? "Device") - SNMP-Mapper</PageTitle>
 
@@ -38,6 +40,9 @@
                 <div><b>Location:</b> @device.Location</div>
                 <div><b>Contact:</b> @device.Contact</div>
                 <div><b>Chassis ID:</b> @device.ChassisId</div>
+                <div><b>MAC:</b> @(device.MacAddress ?? "unknown") @if (device.MacSource is not null) { <span class="text-muted">(@device.MacSource)</span> }</div>
+                <div><b>Vendor:</b> @device.Vendor</div>
+                <button class="btn btn-sm btn-outline-secondary mt-1" disabled="@resolvingMac" @onclick="ResolveMacAsync">@(resolvingMac ? "Resolving…" : "Resolve MAC addresses")</button>
             </div>
         </div>
         <div class="card mt-3">
@@ -46,7 +51,7 @@
                 <div class="mb-2"><label class="form-label small">Name</label><input class="form-control form-control-sm" @bind="device.Name" /></div>
                 <div class="mb-2"><label class="form-label small">Role</label>
                     <select class="form-select form-select-sm" @bind="device.Role">
-                        @foreach (var r in new[] { "Unknown", "Router", "Switch", "Firewall", "Server", "AccessPoint" }) { <option>@r</option> }
+                        @foreach (var r in new[] { "Unknown", "Router", "Switch", "Firewall", "Server", "AccessPoint", "VirtualMachine", "PC" }) { <option>@r</option> }
                     </select></div>
                 <button class="btn btn-sm btn-primary" @onclick="Save">Save</button>
                 <button class="btn btn-sm btn-outline-danger" @onclick="Delete">Delete device</button>
@@ -285,6 +290,14 @@
 </div>
 
 @code {
+    bool resolvingMac;
+
+    async Task ResolveMacAsync()
+    {
+        resolvingMac = true;
+        try { await Macs.ResolveAllAsync(); }
+        finally { resolvingMac = false; }
+    }
     [Parameter] public Guid Id { get; set; }
     Device? device;
     IReadOnlyList<LinkView> links = [];
@@ -465,8 +478,9 @@
         <td class="small text-muted">@Fmt.Ago(st.LastCheck)</td>
     };
 
-    void Delete()
+    async Task Delete()
     {
+        if (device is null || !await JS.InvokeAsync<bool>("confirm", $"Delete device '{device.Name}' ({device.IpAddress}) and its links?")) return;
         Store.RemoveDevice(Id);
         Nav.NavigateTo("devices");
     }
