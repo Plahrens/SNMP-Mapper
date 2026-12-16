@@ -1,6 +1,7 @@
 @page "/settings"
 @inject NetworkStore Store
 @inject ReachabilityService Reach
+@inject WindowsServiceManager Svc
 
 <PageTitle>Settings - SNMP-Mapper</PageTitle>
 
@@ -9,6 +10,7 @@
 <ul class="nav nav-tabs mb-3" style="max-width:760px">
     <li class="nav-item"><button class="nav-link @(tab == "general" ? "active" : "")" @onclick="@(() => tab = "general")">Thresholds &amp; polling</button></li>
     <li class="nav-item"><button class="nav-link @(tab == "protocols" ? "active" : "")" @onclick="@(() => tab = "protocols")">Discovery protocols</button></li>
+        <li class="nav-item"><button class="nav-link @(tab == "about" ? "active" : "")" @onclick="@(() => tab = "about")">About</button></li>
 </ul>
 
 <div class="card" style="max-width:760px">
@@ -46,7 +48,34 @@
                     <label class="form-label small">SNMP timeout (ms)</label>
                     <input type="number" min="100" class="form-control form-control-sm" @bind="s.SnmpTimeoutMs" />
                 </div>
+                <div class="col-6">
+                    <label class="form-label small">Web port</label>
+                    <input type="number" min="1" max="65535" class="form-control form-control-sm" @bind="s.WebPort" />
+                    <div class="form-text">Default 8011. Requires restart.</div>
+                </div>
+                <div class="col-6 d-flex align-items-center">
+                    <div class="form-check form-switch">
+                        <input id="webAll" class="form-check-input" type="checkbox" @bind="s.WebListenAllInterfaces" />
+                        <label for="webAll" class="form-check-label small">Listen on all interfaces (allow remote access)</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input id="asService" class="form-check-input" type="checkbox" checked="@serviceInstalled"
+                               disabled="@(!Svc.IsSupported || serviceBusy)" @onchange="ToggleServiceAsync" />
+                        <label for="asService" class="form-check-label small">Run automatically as a Windows service (starts at boot)</label>
+                    </div>
+                    <div class="form-text">
+                        @(Svc.IsRunningAsService ? "Currently running as a service." : "Currently running interactively.")
+                        @if (!Svc.IsAdministrator) { <span> Changing this requires running as administrator.</span> }
+                    </div>
+                    @if (serviceMessage is not null) { <div class="small @(serviceOk ? "text-success" : "text-danger")">@serviceMessage</div> }
+                </div>
             </div>
+        }
+        else if (tab == "about")
+        {
+            <AboutPanel />
         }
         else
         {
@@ -157,11 +186,13 @@
         if (s.WarningPercent >= s.CriticalPercent) { message = "Warning threshold must be lower than critical."; ok = false; return; }
         if (s.Protocols.Probes.Any(p => p.Port is < 1 or > 65535)) { message = "Every service probe needs a port between 1 and 65535."; ok = false; return; }
         if (s.Protocols.TcpEnabled && !s.Protocols.Probes.Any(p => p.Enabled)) { message = "Enable at least one service probe."; ok = false; return; }
+        if (s.WebPort is < 1 or > 65535) { message = "Web port must be between 1 and 65535."; ok = false; return; }
+        var restart = s.WebPort != Store.Settings.WebPort || s.WebListenAllInterfaces != Store.Settings.WebListenAllInterfaces;
         s.PollIntervalSeconds = Math.Max(1, s.PollIntervalSeconds);
         s.HistoryLength = Math.Max(10, s.HistoryLength);
         Store.UpdateSettings(s);
         Load();
-        message = "Saved.";
+        message = restart ? "Saved. Restart the app for the web port change to take effect." : "Saved.";
         ok = true;
     }
 
@@ -175,6 +206,26 @@
         ServiceProbeType.Mssql => "MS SQL",
         _ => t.ToString().ToUpperInvariant()
     };
+
+    bool serviceInstalled, serviceBusy, serviceOk;
+    string? serviceMessage;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        serviceInstalled = await Svc.IsInstalledAsync();
+        StateHasChanged();
+    }
+
+    async Task ToggleServiceAsync(ChangeEventArgs e)
+    {
+        serviceBusy = true;
+        var (okRes, msg) = e.Value is true ? await Svc.InstallAsync() : await Svc.UninstallAsync();
+        serviceOk = okRes;
+        serviceMessage = msg;
+        serviceInstalled = await Svc.IsInstalledAsync();
+        serviceBusy = false;
+    }
 
     void AddProbe() => s.Protocols.Probes.Add(new ServiceProbe { Type = ServiceProbeType.Tcp });
 

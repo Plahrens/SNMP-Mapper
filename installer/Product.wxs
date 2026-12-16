@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="SNMP-Mapper" Manufacturer="Plahrens" Version="$(var.ProductVersion)"
+		   UpgradeCode="6B3E1C1A-5D7C-4F0E-9A51-2E8C0F3D9B41" Scope="perMachine">
+	<MajorUpgrade DowngradeErrorMessage="A newer version of SNMP-Mapper is already installed." />
+	<MediaTemplate EmbedCab="yes" />
+
+	<StandardDirectory Id="ProgramFiles64Folder">
+	  <Directory Id="INSTALLFOLDER" Name="SNMP-Mapper">
+		<Directory Id="APPDATAFOLDER" Name="App_Data" />
+	  </Directory>
+	</StandardDirectory>
+
+	<Feature Id="Main" Title="SNMP-Mapper">
+	  <Files Directory="INSTALLFOLDER" Include="$(var.PublishDir)\**">
+		<Exclude Files="$(var.PublishDir)\SNMP-Mapper.exe" />
+	  </Files>
+	  <ComponentRef Id="MainExe" />
+	  <ComponentRef Id="AppDataDir" />
+	</Feature>
+
+	<DirectoryRef Id="INSTALLFOLDER">
+	  <Component Id="MainExe" Guid="*">
+		<File Id="MainExeFile" Source="$(var.PublishDir)\SNMP-Mapper.exe" KeyPath="yes" />
+		<ServiceInstall Id="SvcInstall" Name="SNMP-Mapper" DisplayName="SNMP-Mapper"
+						Description="SNMP monitoring and network mapping web app (http://localhost:8011)"
+						Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem" />
+		<ServiceControl Id="SvcControl" Name="SNMP-Mapper" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+	  </Component>
+	</DirectoryRef>
+
+	<DirectoryRef Id="APPDATAFOLDER">
+	  <Component Id="AppDataDir" Guid="*" Permanent="yes">
+		<CreateFolder />
+	  </Component>
+	</DirectoryRef>
+  </Package>
+</Wix>

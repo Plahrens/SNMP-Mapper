@@ -21,11 +21,19 @@
 	</div>
 }
 
-<div class="row g-3 mb-4">
-	<div class="col-md-3"><div class="card kpi"><div class="card-body"><div class="kpi-value">@devices.Count</div><div class="kpi-label">Devices</div><div class="small"><span class="text-success">@devices.Count(d => d.Status == DeviceStatus.Up) up</span> · <span class="text-danger">@devices.Count(d => d.Status == DeviceStatus.Down) down</span></div></div></div></div>
-	<div class="col-md-3"><div class="card kpi"><div class="card-body"><div class="kpi-value">@links.Count</div><div class="kpi-label">Links</div><div class="small">@links.Count(l => l.State == LinkState.Up) up · @links.Count(l => l.State == LinkState.Down) down</div></div></div></div>
-	<div class="col-md-3"><div class="card kpi border-warning"><div class="card-body"><div class="kpi-value text-warning">@links.Count(l => l.Health == HealthLevel.Warning)</div><div class="kpi-label">Warning links (≥ @Store.Settings.WarningPercent%)</div></div></div></div>
-	<div class="col-md-3"><div class="card kpi border-danger"><div class="card-body"><div class="kpi-value text-danger">@links.Count(l => l.Health is HealthLevel.Critical or HealthLevel.Down)</div><div class="kpi-label">Critical / down links</div></div></div></div>
+@{
+	var svcStats = devices.SelectMany(d => d.Services.Select(s => s.Stats)
+			.Concat(d.SnmpEnabled && !d.IsSimulated ? [d.SnmpStats] : [])
+			.Concat(d.Prometheus.Enabled && !d.Services.Any(s => s.IsPrometheusExporter) ? [d.PrometheusStats] : []))
+		.ToList();
+}
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3 mb-4">
+	<div class="col"><div class="card kpi h-100"><div class="card-body"><div class="kpi-value">@devices.Count</div><div class="kpi-label">Devices</div><div class="small"><span class="text-success">@devices.Count(d => d.Status == DeviceStatus.Up) up</span> · <span class="text-danger">@devices.Count(d => d.Status == DeviceStatus.Down) down</span></div></div></div></div>
+	<div class="col"><div class="card kpi h-100"><div class="card-body"><div class="kpi-value">@links.Count</div><div class="kpi-label">Links</div><div class="small"><span class="text-success">@links.Count(l => l.State == LinkState.Up) up</span> · <span class="text-danger">@links.Count(l => l.State == LinkState.Down) down</span></div></div></div></div>
+	<div class="col"><a href="services" class="text-decoration-none text-reset"><div class="card kpi h-100"><div class="card-body"><div class="kpi-value">@svcStats.Count</div><div class="kpi-label">Services</div><div class="small"><span class="text-success">@svcStats.Count(s => s.IsUp == true) up</span> · <span class="text-danger">@svcStats.Count(s => s.IsUp == false) down</span> · <span class="text-muted">@svcStats.Count(s => s.IsUp is null) unchecked</span></div></div></div></a></div>
+	<div class="col"><div class="card kpi border-warning h-100"><div class="card-body"><div class="kpi-value text-warning">@links.Count(l => l.Health == HealthLevel.Warning)</div><div class="kpi-label">Warning links (≥ @Store.Settings.WarningPercent%)</div></div></div></div>
+	<div class="col"><div class="card kpi border-danger h-100"><div class="card-body"><div class="kpi-value text-danger">@links.Count(l => l.Health is HealthLevel.Critical or HealthLevel.Down)</div><div class="kpi-label">Critical / down links</div></div></div></div>
 </div>
 
 <div class="row g-3">

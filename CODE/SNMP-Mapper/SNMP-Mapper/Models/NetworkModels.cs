@@ -248,6 +248,10 @@ public class ThresholdSettings
     public int HistoryLength { get; set; } = 180;
     public int NeighborRefreshMinutes { get; set; } = 10;
     public int SnmpTimeoutMs { get; set; } = 2000;
+    /// <summary>HTTP port the web UI listens on (default 8011). Requires restart.</summary>
+    public int WebPort { get; set; } = 8011;
+    /// <summary>Listen on all network interfaces instead of localhost only.</summary>
+    public bool WebListenAllInterfaces { get; set; }
 }
 
 public sealed class LinkView

@@ -223,6 +223,18 @@ public class NetworkStore
         }
     }
 
+    /// <summary>Reads persisted settings before DI is built (used for web host configuration).</summary>
+    public static ThresholdSettings? ReadSettings(string contentRoot)
+    {
+        try
+        {
+            var path = Path.Combine(contentRoot, "App_Data", "network.json");
+            if (!File.Exists(path)) return null;
+            return JsonSerializer.Deserialize<PersistModel>(File.ReadAllText(path))?.Settings;
+        }
+        catch { return null; }
+    }
+
     private sealed class PersistModel
     {
         public List<Device>? Devices { get; set; }

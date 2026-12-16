@@ -1,7 +1,17 @@
 using SNMP_Mapper.Components;
 using SNMP_Mapper.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = Microsoft.Extensions.Hosting.WindowsServices.WindowsServiceHelpers.IsWindowsService() ? AppContext.BaseDirectory : default
+});
+builder.Host.UseWindowsService(o => o.ServiceName = WindowsServiceManager.ServiceName);
+builder.Services.AddSingleton<WindowsServiceManager>();
+
+var webSettings = NetworkStore.ReadSettings(builder.Environment.ContentRootPath);
+var webPort = webSettings is { WebPort: > 0 and <= 65535 } ? webSettings.WebPort : 8011;
+builder.WebHost.UseUrls($"http://{(webSettings?.WebListenAllInterfaces == true ? "0.0.0.0" : "localhost")}:{webPort}");
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
