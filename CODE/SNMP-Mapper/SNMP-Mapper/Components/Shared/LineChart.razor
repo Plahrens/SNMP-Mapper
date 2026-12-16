@@ -1,0 +1,65 @@
+@using System.Globalization
+@{
+    const double W = 800, H = 220, L = 70, R = 10, T = 10, B = 25;
+    var all = Series.SelectMany(s => s.Points).ToList();
+    double max = MaxY ?? (all.Count > 0 ? Math.Max(all.Max(p => p.Value), 1e-9) * 1.1 : 1);
+    DateTime t0 = all.Count > 0 ? all.Min(p => p.Time) : DateTime.UtcNow.AddMinutes(-1);
+    DateTime t1 = all.Count > 0 ? all.Max(p => p.Time) : DateTime.UtcNow;
+    double span = Math.Max(1, (t1 - t0).TotalSeconds);
+    string X(DateTime t) => (L + (t - t0).TotalSeconds / span * (W - L - R)).ToString("0.#", CultureInfo.InvariantCulture);
+    string Y(double v) => (T + (1 - Math.Clamp(v / max, 0, 1)) * (H - T - B)).ToString("0.#", CultureInfo.InvariantCulture);
+}
+<div class="chart-wrap">
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <div class="small fw-semibold mb-1">@Title</div>
+    }
+    <svg viewBox="0 0 @W @H" class="line-chart" preserveAspectRatio="none">
+        @for (int i = 0; i <= 4; i++)
+        {
+            var v = max * i / 4;
+            <g>
+                <line x1="@L" x2="@(W - R)" y1="@Y(v)" y2="@Y(v)" stroke="#e5e7eb" />
+                <text x="@(L - 5)" y="@Y(v)" text-anchor="end" dominant-baseline="middle" font-size="11" fill="#6b7280">@Format(v)</text>
+            </g>
+        }
+        @foreach (var (value, color) in Thresholds)
+        {
+            if (value <= max)
+            {
+                <line x1="@L" x2="@(W - R)" y1="@Y(value)" y2="@Y(value)" stroke="@color" stroke-dasharray="6 4" />
+            }
+        }
+        @foreach (var s in Series)
+        {
+            if (s.Points.Count > 1)
+            {
+                <polyline fill="none" stroke="@s.Color" stroke-width="2"
+                          points="@string.Join(" ", s.Points.Select(p => X(p.Time) + "," + Y(p.Value)))" />
+            }
+        }
+        <text x="@L" y="@(H - 6)" font-size="11" fill="#6b7280">@t0.ToLocalTime().ToString("HH:mm:ss")</text>
+        <text x="@(W - R)" y="@(H - 6)" font-size="11" fill="#6b7280" text-anchor="end">@t1.ToLocalTime().ToString("HH:mm:ss")</text>
+    </svg>
+    <div class="d-flex gap-3 small">
+        @foreach (var s in Series)
+        {
+            <span><span class="legend-swatch" style="background:@s.Color"></span>@s.Name</span>
+        }
+        @if (all.Count == 0)
+        {
+            <span class="text-muted">Waiting for samples…</span>
+        }
+    </div>
+</div>
+
+@code {
+    public record ChartPoint(DateTime Time, double Value);
+    public record ChartSeries(string Name, string Color, IReadOnlyList<ChartPoint> Points);
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public IReadOnlyList<ChartSeries> Series { get; set; } = [];
+    [Parameter] public double? MaxY { get; set; }
+    [Parameter] public Func<double, string> Format { get; set; } = v => v.ToString("0.##");
+    [Parameter] public IReadOnlyList<(double Value, string Color)> Thresholds { get; set; } = [];
+}

@@ -1,0 +1,284 @@
+using System.Text.Json.Serialization;
+
+namespace SNMP_Mapper.Models;
+
+public enum DeviceStatus { Unknown, Up, Down }
+
+public enum LinkState { Unknown, Up, Down }
+
+public enum HealthLevel { Normal, Warning, Critical, Down, Unknown }
+
+public record DeviceCredentials(string Community, string Version, int Port);
+
+public class Device
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = "";
+    public string IpAddress { get; set; } = "";
+    public string Community { get; set; } = "public";
+    public string SnmpVersion { get; set; } = "2c";
+    public int Port { get; set; } = 161;
+    public string Role { get; set; } = "Unknown";
+    public string? SysDescr { get; set; }
+    public string? SysObjectId { get; set; }
+    public string? Location { get; set; }
+    public string? Contact { get; set; }
+    public string? ChassisId { get; set; }
+    public bool IsSimulated { get; set; }
+    public bool ManuallyAdded { get; set; }
+    public double? X { get; set; }
+    public double? Y { get; set; }
+    public List<NetInterface> Interfaces { get; set; } = [];
+    public List<NeighborInfo> Neighbors { get; set; } = [];
+    public bool SnmpEnabled { get; set; } = true;
+    public List<DetectionMethod> DetectedBy { get; set; } = [];
+    public PresenceCheckSettings Presence { get; set; } = new();
+    public List<DeviceService> Services { get; set; } = [];
+    public DateTime? LastInterrogated { get; set; }
+    public PrometheusSettings Prometheus { get; set; } = new();
+
+    [JsonIgnore] public PrometheusSnapshot? Metrics { get; set; }
+    [JsonIgnore] public ServiceStats SnmpStats { get; } = new();
+    [JsonIgnore] public ServiceStats PrometheusStats { get; } = new();
+    [JsonIgnore] public bool InterrogationInFlight { get; set; }
+    [JsonIgnore] public string? InterrogationProgress { get; set; }
+
+    [JsonIgnore] public bool? PresenceUp { get; set; }
+    [JsonIgnore] public DateTime? LastPresenceCheck { get; set; }
+    [JsonIgnore] public double? PresenceRttMs { get; set; }
+    [JsonIgnore] public string? PresenceDetail { get; set; }
+    [JsonIgnore] public bool PresenceCheckInFlight { get; set; }
+
+    [JsonIgnore] public DeviceStatus Status { get; set; } = DeviceStatus.Unknown;
+    [JsonIgnore] public TimeSpan? Uptime { get; set; }
+    [JsonIgnore] public DateTime? LastPolled { get; set; }
+    [JsonIgnore] public string? LastError { get; set; }
+    [JsonIgnore] public double? ResponseTimeMs { get; set; }
+    [JsonIgnore] public int PollFailures { get; set; }
+
+    public DeviceCredentials Credentials => new(Community, SnmpVersion, Port);
+
+    public NetInterface? GetInterface(int? ifIndex) =>
+        ifIndex is null ? null : Interfaces.FirstOrDefault(i => i.IfIndex == ifIndex);
+}
+
+public record InterfaceSample(DateTime Time, double InBps, double OutBps, double InUtil, double OutUtil, double ErrorRate);
+
+public class NetInterface
+{
+    public int IfIndex { get; set; }
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string? Alias { get; set; }
+    public string? MacAddress { get; set; }
+    public long SpeedBps { get; set; }
+    public bool AdminUp { get; set; } = true;
+    public bool OperUp { get; set; }
+
+    [JsonIgnore] public ulong InOctets { get; private set; }
+    [JsonIgnore] public ulong OutOctets { get; private set; }
+    [JsonIgnore] public ulong InErrors { get; private set; }
+    [JsonIgnore] public ulong OutErrors { get; private set; }
+    [JsonIgnore] public ulong InDiscards { get; private set; }
+    [JsonIgnore] public ulong OutDiscards { get; private set; }
+    [JsonIgnore] public double InBps { get; private set; }
+    [JsonIgnore] public double OutBps { get; private set; }
+    [JsonIgnore] public double InUtil { get; private set; }
+    [JsonIgnore] public double OutUtil { get; private set; }
+    [JsonIgnore] public double ErrorRate { get; private set; }
+    [JsonIgnore] public double DiscardRate { get; private set; }
+    [JsonIgnore] public DateTime? LastSample { get; private set; }
+    [JsonIgnore] public IReadOnlyList<InterfaceSample> History { get; private set; } = [];
+
+    public string DisplayName => string.IsNullOrWhiteSpace(Name) ? (string.IsNullOrWhiteSpace(Description) ? $"if{IfIndex}" : Description) : Name;
+
+    public double MaxUtil => Math.Max(InUtil, OutUtil);
+
+    public void ApplyCounters(ulong inOct, ulong outOct, ulong inErr, ulong outErr, ulong inDisc, ulong outDisc,
+        bool is64Bit, DateTime now, int historyLength)
+    {
+        if (LastSample is { } last && now > last)
+        {
+            var secs = (now - last).TotalSeconds;
+            InBps = Delta(InOctets, inOct, is64Bit) * 8 / secs;
+            OutBps = Delta(OutOctets, outOct, is64Bit) * 8 / secs;
+            ErrorRate = (Delta(InErrors, inErr, false) + Delta(OutErrors, outErr, false)) / secs;
+            DiscardRate = (Delta(InDiscards, inDisc, false) + Delta(OutDiscards, outDisc, false)) / secs;
+            InUtil = SpeedBps > 0 ? Math.Min(100, InBps * 100 / SpeedBps) : 0;
+            OutUtil = SpeedBps > 0 ? Math.Min(100, OutBps * 100 / SpeedBps) : 0;
+
+            var sample = new InterfaceSample(now, InBps, OutBps, InUtil, OutUtil, ErrorRate);
+            var hist = History;
+            var skip = Math.Max(0, hist.Count + 1 - historyLength);
+            History = [.. hist.Skip(skip), sample];
+        }
+
+        InOctets = inOct;
+        OutOctets = outOct;
+        InErrors = inErr;
+        OutErrors = outErr;
+        InDiscards = inDisc;
+        OutDiscards = outDisc;
+        LastSample = now;
+    }
+
+    public void ResetRates()
+    {
+        InBps = OutBps = InUtil = OutUtil = ErrorRate = DiscardRate = 0;
+    }
+
+    private static double Delta(ulong prev, ulong cur, bool is64)
+    {
+        if (cur >= prev) return cur - prev;
+        return is64 ? (double)(ulong.MaxValue - prev) + cur + 1 : (double)(uint.MaxValue - prev) + cur + 1;
+    }
+}
+
+public class NeighborInfo
+{
+    public string Protocol { get; set; } = "";
+    public int LocalIfIndex { get; set; }
+    public string? RemoteName { get; set; }
+    public string? RemoteChassisId { get; set; }
+    public string? RemotePort { get; set; }
+    public string? RemotePortDescription { get; set; }
+    public string? RemoteManagementIp { get; set; }
+    public string? RemotePlatform { get; set; }
+}
+
+public class Link
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid DeviceAId { get; set; }
+    public int? IfIndexA { get; set; }
+    public Guid DeviceBId { get; set; }
+    public int? IfIndexB { get; set; }
+    public string Source { get; set; } = "Manual";
+    public string? Label { get; set; }
+
+    public bool SameEndpoints(Link other)
+    {
+        static bool Eq(Guid d1, int? i1, Guid d2, int? i2) => d1 == d2 && (i1 is null || i2 is null || i1 == i2);
+        return (Eq(DeviceAId, IfIndexA, other.DeviceAId, other.IfIndexA) && Eq(DeviceBId, IfIndexB, other.DeviceBId, other.IfIndexB))
+            || (Eq(DeviceAId, IfIndexA, other.DeviceBId, other.IfIndexB) && Eq(DeviceBId, IfIndexB, other.DeviceAId, other.IfIndexA));
+    }
+}
+
+public enum DetectionProtocol { Snmp, Ping, Tcp, Http }
+
+/// <summary>A method by which a device was found and which can be reused to check that it is present.</summary>
+public class DetectionMethod
+{
+    public DetectionProtocol Protocol { get; set; }
+    public int? Port { get; set; }
+    public string? Url { get; set; }
+    public string? Detail { get; set; }
+    public string? Name { get; set; }
+    public ServiceProbeType? ProbeType { get; set; }
+    public DateTime DiscoveredUtc { get; set; } = DateTime.UtcNow;
+
+    public string Key => Protocol switch
+    {
+        DetectionProtocol.Tcp => $"TCP/{Port}",
+        DetectionProtocol.Http => $"HTTP {Url}",
+        _ => Protocol.ToString().ToUpperInvariant()
+    };
+}
+
+public enum ServiceProbeType { Tcp, Http, Https, Ssh, Telnet, Ftp, Smtp, Rdp, Dns, Ldap, Smb, Vnc, Mysql, Postgres, Mssql, Mqtt, Prometheus }
+
+public class ServiceProbe
+{
+    public bool Enabled { get; set; } = true;
+    public string Name { get; set; } = "";
+    public int Port { get; set; }
+    public ServiceProbeType Type { get; set; } = ServiceProbeType.Tcp;
+    /// <summary>Request path for HTTP/HTTPS probes.</summary>
+    public string Path { get; set; } = "/";
+
+    public bool IsWeb => Type is ServiceProbeType.Http or ServiceProbeType.Https or ServiceProbeType.Prometheus;
+    public string Scheme => Type == ServiceProbeType.Https ? "https" : "http";
+    public string UrlTemplate => $"{Scheme}://{{ip}}:{Port}{(Path.StartsWith('/') ? Path : "/" + Path)}";
+
+    public static int DefaultPort(ServiceProbeType t) => t switch
+    {
+        ServiceProbeType.Http => 80, ServiceProbeType.Https => 443, ServiceProbeType.Ssh => 22,
+        ServiceProbeType.Telnet => 23, ServiceProbeType.Ftp => 21, ServiceProbeType.Smtp => 25,
+        ServiceProbeType.Rdp => 3389, ServiceProbeType.Dns => 53, ServiceProbeType.Ldap => 389,
+        ServiceProbeType.Smb => 445, ServiceProbeType.Vnc => 5900, ServiceProbeType.Mysql => 3306,
+        ServiceProbeType.Postgres => 5432, ServiceProbeType.Mssql => 1433, ServiceProbeType.Mqtt => 1883,
+        ServiceProbeType.Prometheus => 9100, _ => 0
+    };
+}
+
+public class PresenceCheckSettings
+{
+    public bool Enabled { get; set; } = true;
+    public int IntervalSeconds { get; set; } = 30;
+}
+
+public class ProtocolSettings
+{
+    public bool PingEnabled { get; set; } = true;
+    public int PingTimeoutMs { get; set; } = 1000;
+    public bool TcpEnabled { get; set; }
+    public int TcpTimeoutMs { get; set; } = 1000;
+    public int HttpTimeoutMs { get; set; } = 2000;
+    public bool HttpIgnoreCertificateErrors { get; set; } = true;
+    public bool ResolveHostNames { get; set; } = true;
+
+    /// <summary>Service probes (TCP connect / HTTP / HTTPS ...) run when TcpEnabled is on.</summary>
+    public List<ServiceProbe> Probes { get; set; } =
+    [
+        new() { Name = "SSH", Port = 22, Type = ServiceProbeType.Ssh },
+        new() { Name = "Telnet", Port = 23, Type = ServiceProbeType.Telnet },
+        new() { Name = "Web", Port = 80, Type = ServiceProbeType.Http },
+        new() { Name = "Secure web", Port = 443, Type = ServiceProbeType.Https },
+        new() { Name = "Remote Desktop", Port = 3389, Type = ServiceProbeType.Rdp },
+    ];
+}
+
+public class ThresholdSettings
+{
+    public ProtocolSettings Protocols { get; set; } = new();
+    public double WarningPercent { get; set; } = 60;
+    public double CriticalPercent { get; set; } = 85;
+    public double ErrorRateWarning { get; set; } = 1;
+    public int PollIntervalSeconds { get; set; } = 5;
+    public int HistoryLength { get; set; } = 180;
+    public int NeighborRefreshMinutes { get; set; } = 10;
+    public int SnmpTimeoutMs { get; set; } = 2000;
+}
+
+public sealed class LinkView
+{
+    public required Link Link { get; init; }
+    public Device? A { get; init; }
+    public Device? B { get; init; }
+    public NetInterface? IfA { get; init; }
+    public NetInterface? IfB { get; init; }
+    public LinkState State { get; init; }
+    public double AtoBbps { get; init; }
+    public double BtoAbps { get; init; }
+    public double UtilPercent { get; init; }
+    public long SpeedBps { get; init; }
+    public double ErrorRate { get; init; }
+    public HealthLevel Health { get; init; }
+
+    public string AName => A?.Name ?? "?";
+    public string BName => B?.Name ?? "?";
+    public string APort => IfA?.DisplayName ?? (Link.IfIndexA?.ToString() ?? "-");
+    public string BPort => IfB?.DisplayName ?? (Link.IfIndexB?.ToString() ?? "-");
+
+    /// <summary>History expressed as A→B (out) and B→A (in) from A's perspective.</summary>
+    public IReadOnlyList<InterfaceSample> History
+    {
+        get
+        {
+            if (IfA is not null) return IfA.History;
+            if (IfB is not null)
+                return IfB.History.Select(s => s with { InBps = s.OutBps, OutBps = s.InBps, InUtil = s.OutUtil, OutUtil = s.InUtil }).ToList();
+            return [];
+        }
+    }
+}

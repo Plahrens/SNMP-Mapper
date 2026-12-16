@@ -1,0 +1,53 @@
+@{
+    var v = View;
+    var s = Store.Settings;
+    var hist = v.History;
+}
+<div class="stats-panel">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+            <h5 class="mb-0">@v.AName ⇄ @v.BName</h5>
+            <div class="small text-muted">@v.APort ⇄ @v.BPort · @v.Link.Source</div>
+        </div>
+        <span class="badge @Fmt.HealthBadge(v.Health)">@v.Health</span>
+    </div>
+    <table class="table table-sm mb-2">
+        <tbody>
+            <tr><th>State</th><td>@v.State</td></tr>
+            <tr><th>Speed</th><td>@Fmt.Speed(v.SpeedBps)</td></tr>
+            <tr><th>Utilization (max)</th><td><UtilBar Percent="v.UtilPercent" Health="v.Health" /></td></tr>
+            <tr><th>@v.AName → @v.BName</th><td>@Fmt.Bps(v.AtoBbps)</td></tr>
+            <tr><th>@v.BName → @v.AName</th><td>@Fmt.Bps(v.BtoAbps)</td></tr>
+            <tr><th>Errors</th><td>@v.ErrorRate.ToString("0.##") /s</td></tr>
+            @if (!Compact)
+            {
+                <tr><th>@v.AName discards</th><td>@((v.IfA?.DiscardRate ?? 0).ToString("0.##")) /s</td></tr>
+                <tr><th>@v.BName discards</th><td>@((v.IfB?.DiscardRate ?? 0).ToString("0.##")) /s</td></tr>
+                <tr><th>Peak util (history)</th><td>@Fmt.Pct(hist.Count > 0 ? hist.Max(h => Math.Max(h.InUtil, h.OutUtil)) : 0)</td></tr>
+                <tr><th>Avg util (history)</th><td>@Fmt.Pct(hist.Count > 0 ? hist.Average(h => Math.Max(h.InUtil, h.OutUtil)) : 0)</td></tr>
+            }
+        </tbody>
+    </table>
+    <LineChart Title="Utilization %" MaxY="100" Format="@(x => x.ToString("0") + "%")"
+               Thresholds="@([(s.WarningPercent, Fmt.HealthColor(HealthLevel.Warning)), (s.CriticalPercent, Fmt.HealthColor(HealthLevel.Critical))])"
+               Series="@([new LineChart.ChartSeries($"{v.AName}→{v.BName}", "#2563eb", hist.Select(h => new LineChart.ChartPoint(h.Time, h.OutUtil)).ToList()),
+                          new LineChart.ChartSeries($"{v.BName}→{v.AName}", "#9333ea", hist.Select(h => new LineChart.ChartPoint(h.Time, h.InUtil)).ToList())])" />
+    @if (!Compact)
+    {
+        <LineChart Title="Throughput" Format="Fmt.Bps"
+                   Series="@([new LineChart.ChartSeries($"{v.AName}→{v.BName}", "#2563eb", hist.Select(h => new LineChart.ChartPoint(h.Time, h.OutBps)).ToList()),
+                              new LineChart.ChartSeries($"{v.BName}→{v.AName}", "#9333ea", hist.Select(h => new LineChart.ChartPoint(h.Time, h.InBps)).ToList())])" />
+        <LineChart Title="Errors / s"
+                   Series="@([new LineChart.ChartSeries("Errors", "#dc3545", hist.Select(h => new LineChart.ChartPoint(h.Time, h.ErrorRate)).ToList())])" />
+    }
+    else
+    {
+        <a class="btn btn-sm btn-outline-primary" href="links/@v.Link.Id">Full link details</a>
+    }
+</div>
+
+@code {
+    [Inject] NetworkStore Store { get; set; } = default!;
+    [Parameter, EditorRequired] public LinkView View { get; set; } = default!;
+    [Parameter] public bool Compact { get; set; }
+}

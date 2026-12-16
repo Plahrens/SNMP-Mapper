@@ -1,0 +1,91 @@
+@page "/"
+@inherits LiveComponentBase
+@inject NavigationManager Nav
+
+<PageTitle>Dashboard - SNMP-Mapper</PageTitle>
+
+@{
+	var devices = Store.Devices;
+	var links = Store.GetLinkViews();
+	var alerts = links.Where(l => l.Health is HealthLevel.Critical or HealthLevel.Warning or HealthLevel.Down)
+					  .OrderBy(l => l.Health switch { HealthLevel.Down => 0, HealthLevel.Critical => 1, _ => 2 })
+					  .ThenByDescending(l => l.UtilPercent).ToList();
+}
+
+<h1 class="h3 mb-3">Network Dashboard</h1>
+
+@if (devices.Count == 0)
+{
+	<div class="alert alert-info">
+		No devices yet. <a href="discovery">Run a discovery</a>, <a href="devices">add devices manually</a>, or load the demo network from the Discovery page.
+	</div>
+}
+
+<div class="row g-3 mb-4">
+	<div class="col-md-3"><div class="card kpi"><div class="card-body"><div class="kpi-value">@devices.Count</div><div class="kpi-label">Devices</div><div class="small"><span class="text-success">@devices.Count(d => d.Status == DeviceStatus.Up) up</span> · <span class="text-danger">@devices.Count(d => d.Status == DeviceStatus.Down) down</span></div></div></div></div>
+	<div class="col-md-3"><div class="card kpi"><div class="card-body"><div class="kpi-value">@links.Count</div><div class="kpi-label">Links</div><div class="small">@links.Count(l => l.State == LinkState.Up) up · @links.Count(l => l.State == LinkState.Down) down</div></div></div></div>
+	<div class="col-md-3"><div class="card kpi border-warning"><div class="card-body"><div class="kpi-value text-warning">@links.Count(l => l.Health == HealthLevel.Warning)</div><div class="kpi-label">Warning links (≥ @Store.Settings.WarningPercent%)</div></div></div></div>
+	<div class="col-md-3"><div class="card kpi border-danger"><div class="card-body"><div class="kpi-value text-danger">@links.Count(l => l.Health is HealthLevel.Critical or HealthLevel.Down)</div><div class="kpi-label">Critical / down links</div></div></div></div>
+</div>
+
+<div class="row g-3">
+	<div class="col-lg-6">
+		<div class="card">
+			<div class="card-header">Active alerts</div>
+			<div class="card-body p-0">
+				<table class="table table-sm table-hover mb-0 clickable">
+					<thead><tr><th></th><th>Link</th><th>State</th><th>Util</th><th>Errors/s</th></tr></thead>
+					<tbody>
+						@foreach (var l in alerts.Take(15))
+						{
+							<tr @onclick="@(() => Nav.NavigateTo($"links/{l.Link.Id}"))">
+								<td><span class="badge @Fmt.HealthBadge(l.Health)">@l.Health</span></td>
+								<td>@l.AName <span class="text-muted">@l.APort</span> ⇄ @l.BName <span class="text-muted">@l.BPort</span></td>
+								<td>@l.State</td>
+								<td style="min-width:120px"><UtilBar Percent="l.UtilPercent" Health="l.Health" /></td>
+								<td>@l.ErrorRate.ToString("0.##")</td>
+							</tr>
+						}
+						@if (alerts.Count == 0)
+						{
+							<tr><td colspan="5" class="text-muted text-center py-3">All links healthy</td></tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-6">
+		<div class="card">
+			<div class="card-header">Top utilized links</div>
+			<div class="card-body p-0">
+				<table class="table table-sm table-hover mb-0 clickable">
+					<thead><tr><th>Link</th><th>Speed</th><th>Util</th></tr></thead>
+					<tbody>
+						@foreach (var l in links.OrderByDescending(l => l.UtilPercent).Take(10))
+						{
+							<tr @onclick="@(() => Nav.NavigateTo($"links/{l.Link.Id}"))">
+								<td>@l.AName ⇄ @l.BName</td>
+								<td>@Fmt.Speed(l.SpeedBps)</td>
+								<td style="min-width:140px"><UtilBar Percent="l.UtilPercent" Health="l.Health" /></td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div class="card mt-3">
+			<div class="card-header">Unreachable devices</div>
+			<ul class="list-group list-group-flush">
+				@foreach (var d in devices.Where(d => d.Status == DeviceStatus.Down))
+				{
+					<li class="list-group-item"><a href="devices/@d.Id">@d.Name</a> <span class="text-muted">@d.IpAddress</span> <span class="small text-danger">@d.LastError</span></li>
+				}
+				@if (!devices.Any(d => d.Status == DeviceStatus.Down))
+				{
+					<li class="list-group-item text-muted">None</li>
+				}
+			</ul>
+		</div>
+	</div>
+</div>

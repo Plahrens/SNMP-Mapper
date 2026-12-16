@@ -1,0 +1,1607 @@
+{
+  "Devices": [
+    {
+      "Id": "5c7779fa-c106-4ea1-8be5-04a412c41141",
+      "Name": "192.168.1.1",
+      "IpAddress": "192.168.1.1",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 1045.3,
+      "Y": 40,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 1 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:39.2974816Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "258366c7-4ed1-483e-98cf-53e8e812c33e",
+      "Name": "192.168.1.10",
+      "IpAddress": "192.168.1.10",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 40,
+      "Y": 498.8,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 1 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:39.3165521Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "d8702f05-1bf9-4268-9530-46e212fd722d",
+      "Name": "192.168.1.25",
+      "IpAddress": "192.168.1.25",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 40,
+      "Y": 124,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 1 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:39.3165636Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "d8fd7861-91ab-4a84-ac2c-bb6334528354",
+      "Name": "192.168.1.24",
+      "IpAddress": "192.168.1.24",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 1160,
+      "Y": 676,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 30 ms, TTL 128",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:39.3449757Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "d308a182-6ca8-4585-b625-ad34962cda90",
+      "Name": "EWS1200-28T",
+      "IpAddress": "192.168.1.99",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Switch",
+      "SysDescr": "EnGenius EWS1200-28T",
+      "SysObjectId": "1.3.6.1.4.1.44194.3.2.10",
+      "Location": "Default Location",
+      "Contact": "Default Contact",
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 360.5,
+      "Y": 760,
+      "Interfaces": [
+        {
+          "IfIndex": 1,
+          "Name": "GigabitEthernet1",
+          "Description": "GigabitEthernet1",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:7f",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": true,
+          "DisplayName": "GigabitEthernet1",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 2,
+          "Name": "GigabitEthernet2",
+          "Description": "GigabitEthernet2",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:80",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": true,
+          "DisplayName": "GigabitEthernet2",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 3,
+          "Name": "GigabitEthernet3",
+          "Description": "GigabitEthernet3",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:81",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet3",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 4,
+          "Name": "GigabitEthernet4",
+          "Description": "GigabitEthernet4",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:82",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet4",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 5,
+          "Name": "GigabitEthernet5",
+          "Description": "GigabitEthernet5",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:83",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": true,
+          "DisplayName": "GigabitEthernet5",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 6,
+          "Name": "GigabitEthernet6",
+          "Description": "GigabitEthernet6",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:84",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": true,
+          "DisplayName": "GigabitEthernet6",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 7,
+          "Name": "GigabitEthernet7",
+          "Description": "GigabitEthernet7",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:85",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet7",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 8,
+          "Name": "GigabitEthernet8",
+          "Description": "GigabitEthernet8",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:86",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet8",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 9,
+          "Name": "GigabitEthernet9",
+          "Description": "GigabitEthernet9",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:87",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet9",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 10,
+          "Name": "GigabitEthernet10",
+          "Description": "GigabitEthernet10",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:88",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet10",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 11,
+          "Name": "GigabitEthernet11",
+          "Description": "GigabitEthernet11",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:89",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet11",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 12,
+          "Name": "GigabitEthernet12",
+          "Description": "GigabitEthernet12",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:8a",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet12",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 13,
+          "Name": "GigabitEthernet13",
+          "Description": "GigabitEthernet13",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:8b",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet13",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 14,
+          "Name": "GigabitEthernet14",
+          "Description": "GigabitEthernet14",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:8c",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet14",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 15,
+          "Name": "GigabitEthernet15",
+          "Description": "GigabitEthernet15",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:8d",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet15",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 16,
+          "Name": "GigabitEthernet16",
+          "Description": "GigabitEthernet16",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:8e",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet16",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 17,
+          "Name": "GigabitEthernet17",
+          "Description": "GigabitEthernet17",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:8f",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet17",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 18,
+          "Name": "GigabitEthernet18",
+          "Description": "GigabitEthernet18",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:90",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet18",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 19,
+          "Name": "GigabitEthernet19",
+          "Description": "GigabitEthernet19",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:91",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet19",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 20,
+          "Name": "GigabitEthernet20",
+          "Description": "GigabitEthernet20",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:92",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": true,
+          "DisplayName": "GigabitEthernet20",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 21,
+          "Name": "GigabitEthernet21",
+          "Description": "GigabitEthernet21",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:93",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet21",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 22,
+          "Name": "GigabitEthernet22",
+          "Description": "GigabitEthernet22",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:94",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": true,
+          "DisplayName": "GigabitEthernet22",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 23,
+          "Name": "GigabitEthernet23",
+          "Description": "GigabitEthernet23",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:95",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": true,
+          "DisplayName": "GigabitEthernet23",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 24,
+          "Name": "GigabitEthernet24",
+          "Description": "GigabitEthernet24",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:96",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet24",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 25,
+          "Name": "GigabitEthernet25",
+          "Description": "GigabitEthernet25",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:97",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet25",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 26,
+          "Name": "GigabitEthernet26",
+          "Description": "GigabitEthernet26",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:98",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet26",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 27,
+          "Name": "GigabitEthernet27",
+          "Description": "GigabitEthernet27",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:99",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet27",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 28,
+          "Name": "GigabitEthernet28",
+          "Description": "GigabitEthernet28",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:9a",
+          "SpeedBps": 1000000000,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "GigabitEthernet28",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 1000,
+          "Name": "LAG1",
+          "Description": "LAG1",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:7e",
+          "SpeedBps": 0,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "LAG1",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 1001,
+          "Name": "LAG2",
+          "Description": "LAG2",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:7e",
+          "SpeedBps": 0,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "LAG2",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 1002,
+          "Name": "LAG3",
+          "Description": "LAG3",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:7e",
+          "SpeedBps": 0,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "LAG3",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 1003,
+          "Name": "LAG4",
+          "Description": "LAG4",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:7e",
+          "SpeedBps": 0,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "LAG4",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 1004,
+          "Name": "LAG5",
+          "Description": "LAG5",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:7e",
+          "SpeedBps": 0,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "LAG5",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 1005,
+          "Name": "LAG6",
+          "Description": "LAG6",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:7e",
+          "SpeedBps": 0,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "LAG6",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 1006,
+          "Name": "LAG7",
+          "Description": "LAG7",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:7e",
+          "SpeedBps": 0,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "LAG7",
+          "MaxUtil": 0
+        },
+        {
+          "IfIndex": 1007,
+          "Name": "LAG8",
+          "Description": "LAG8",
+          "Alias": "",
+          "MacAddress": "88:dc:96:5c:f9:7e",
+          "SpeedBps": 0,
+          "AdminUp": true,
+          "OperUp": false,
+          "DisplayName": "LAG8",
+          "MaxUtil": 0
+        }
+      ],
+      "Neighbors": [],
+      "SnmpEnabled": true,
+      "DetectedBy": [
+        {
+          "Protocol": 0,
+          "Port": null,
+          "Url": null,
+          "Detail": "SNMP v2c responded",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:43.7063428Z",
+          "Key": "SNMP"
+        },
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 2 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:43.7098759Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "24ebcf82-0451-45e6-b8c7-bad707699b33",
+      "Name": "192.168.1.74",
+      "IpAddress": "192.168.1.74",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 155.1,
+      "Y": 40,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 2 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:42.2400303Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "fd678556-12e5-40a9-a06d-7050b78f32ff",
+      "Name": "Paul-Laptop.lan",
+      "IpAddress": "192.168.1.141",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 1160,
+      "Y": 301.2,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 0 ms, TTL 128",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:44.7558232Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "5a4dd7dc-cdee-4d55-9355-53b112b5608e",
+      "Name": "192.168.1.108",
+      "IpAddress": "192.168.1.108",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 40,
+      "Y": 300.7,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 1 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:43.7137257Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "3998b0b8-c2f8-4592-b216-2007612cab0e",
+      "Name": "192.168.1.115",
+      "IpAddress": "192.168.1.115",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 839.5,
+      "Y": 40,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 5 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:43.7180032Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "eb229cad-f1e1-4a4f-9170-413d68e3a906",
+      "Name": "BRWDC567B7A5CBB",
+      "IpAddress": "192.168.1.137",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": "Brother NC-9200w, Firmware Ver.1.34  ,MID 8CE-900FID 2",
+      "SysObjectId": "1.3.6.1.4.1.2435.2.3.9.1",
+      "Location": "",
+      "Contact": "",
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 1160,
+      "Y": 760,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": true,
+      "DetectedBy": [
+        {
+          "Protocol": 0,
+          "Port": null,
+          "Url": null,
+          "Detail": "SNMP v2c responded",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:47.0661077Z",
+          "Key": "SNMP"
+        },
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 1 ms, TTL 255",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:47.0688942Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "13d1584c-a644-4606-a84f-a6e0161d04a2",
+      "Name": "192.168.1.136",
+      "IpAddress": "192.168.1.136",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 600.3,
+      "Y": 40,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 1 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:45.7430779Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "f6bde1ee-8387-43c3-beeb-b4e872a67023",
+      "Name": "192.168.1.154",
+      "IpAddress": "192.168.1.154",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 40,
+      "Y": 760,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 2 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:45.7744661Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "dac7dab6-0acc-416f-a020-cd4d2e7145dd",
+      "Name": "192.168.1.160",
+      "IpAddress": "192.168.1.160",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 1160,
+      "Y": 499.3,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 3 ms, TTL 128",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:47.7277327Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "cc54f621-dc51-45dd-a74e-c59c9a8b471f",
+      "Name": "192.168.1.167",
+      "IpAddress": "192.168.1.167",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 40,
+      "Y": 675.7,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 68 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:47.7930008Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "c28a30e0-6ae9-4297-87b9-1fbfaee7f874",
+      "Name": "192.168.1.197",
+      "IpAddress": "192.168.1.197",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 154.7,
+      "Y": 760,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 2 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:49.7359418Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "9c380c4d-6fd0-4452-a347-ef6941c1c5f5",
+      "Name": "192.168.1.252",
+      "IpAddress": "192.168.1.252",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 1044.9,
+      "Y": 760,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 2 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:51.7518724Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "ea1dda03-1bf4-47e9-8720-63ed6dfaaa50",
+      "Name": "192.168.1.225",
+      "IpAddress": "192.168.1.225",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 361.1,
+      "Y": 40,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 3 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:51.7521824Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "15994987-e414-4eae-9ae3-178b89a65e2b",
+      "Name": "192.168.1.250",
+      "IpAddress": "192.168.1.250",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 599.7,
+      "Y": 760,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 2 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:51.7517379Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "6a53ffcf-2d91-4fb0-a09c-22d1ccc7dc54",
+      "Name": "192.168.1.253",
+      "IpAddress": "192.168.1.253",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 1160,
+      "Y": 40,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 2 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:51.751947Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "d76d33a8-fda1-4614-8aa3-39af3834748b",
+      "Name": "192.168.1.251",
+      "IpAddress": "192.168.1.251",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 838.9,
+      "Y": 760,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 2 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:51.7516238Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "5229478c-7d76-4a94-8124-f946b1a08bb8",
+      "Name": "192.168.1.235",
+      "IpAddress": "192.168.1.235",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 1160,
+      "Y": 124.3,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 3 ms, TTL 64",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:51.752135Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    },
+    {
+      "Id": "4396377c-3a16-465b-9652-d1f0453b9df7",
+      "Name": "192.168.1.223",
+      "IpAddress": "192.168.1.223",
+      "Community": "public",
+      "SnmpVersion": "2c",
+      "Port": 161,
+      "Role": "Unknown",
+      "SysDescr": null,
+      "SysObjectId": null,
+      "Location": null,
+      "Contact": null,
+      "ChassisId": null,
+      "IsSimulated": false,
+      "ManuallyAdded": false,
+      "X": 40,
+      "Y": 40,
+      "Interfaces": [],
+      "Neighbors": [],
+      "SnmpEnabled": false,
+      "DetectedBy": [
+        {
+          "Protocol": 1,
+          "Port": null,
+          "Url": null,
+          "Detail": "reply in 95 ms, TTL 255",
+          "Name": null,
+          "ProbeType": null,
+          "DiscoveredUtc": "2026-12-16T04:32:51.8446897Z",
+          "Key": "PING"
+        }
+      ],
+      "Presence": {
+        "Enabled": true,
+        "IntervalSeconds": 30
+      },
+      "Services": [],
+      "LastInterrogated": null,
+      "Prometheus": {
+        "Enabled": false,
+        "Url": "",
+        "IntervalSeconds": 30
+      },
+      "Credentials": {
+        "Community": "public",
+        "Version": "2c",
+        "Port": 161
+      }
+    }
+  ],
+  "Links": [],
+  "Annotations": [],
+  "Settings": {
+    "Protocols": {
+      "PingEnabled": true,
+      "PingTimeoutMs": 1000,
+      "TcpEnabled": false,
+      "TcpTimeoutMs": 1000,
+      "HttpTimeoutMs": 2000,
+      "HttpIgnoreCertificateErrors": true,
+      "ResolveHostNames": true,
+      "Probes": [
+        {
+          "Enabled": true,
+          "Name": "SSH",
+          "Port": 22,
+          "Type": 3,
+          "Path": "/",
+          "IsWeb": false,
+          "Scheme": "http",
+          "UrlTemplate": "http://{ip}:22/"
+        },
+        {
+          "Enabled": true,
+          "Name": "Telnet",
+          "Port": 23,
+          "Type": 4,
+          "Path": "/",
+          "IsWeb": false,
+          "Scheme": "http",
+          "UrlTemplate": "http://{ip}:23/"
+        },
+        {
+          "Enabled": true,
+          "Name": "Web",
+          "Port": 80,
+          "Type": 1,
+          "Path": "/",
+          "IsWeb": true,
+          "Scheme": "http",
+          "UrlTemplate": "http://{ip}:80/"
+        },
+        {
+          "Enabled": true,
+          "Name": "Secure web",
+          "Port": 443,
+          "Type": 2,
+          "Path": "/",
+          "IsWeb": true,
+          "Scheme": "https",
+          "UrlTemplate": "https://{ip}:443/"
+        },
+        {
+          "Enabled": true,
+          "Name": "Remote Desktop",
+          "Port": 3389,
+          "Type": 7,
+          "Path": "/",
+          "IsWeb": false,
+          "Scheme": "http",
+          "UrlTemplate": "http://{ip}:3389/"
+        }
+      ]
+    },
+    "WarningPercent": 60,
+    "CriticalPercent": 85,
+    "ErrorRateWarning": 1,
+    "PollIntervalSeconds": 5,
+    "HistoryLength": 180,
+    "NeighborRefreshMinutes": 10,
+    "SnmpTimeoutMs": 2000
+  }
+}

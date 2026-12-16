@@ -1,0 +1,31 @@
+/* ---- SNMP-Mapper ---- */
+.clickable tbody tr { cursor: pointer; }
+.util-bar { position: relative; height: 18px; background: #eef0f3; border-radius: 4px; overflow: hidden; min-width: 90px; }
+.util-bar-fill { height: 100%; transition: width .4s ease; }
+.util-bar-label { position: absolute; inset: 0; font-size: 11px; line-height: 18px; text-align: center; color: #111; font-weight: 600; }
+.health-stripe { display: inline-block; width: 6px; height: 22px; border-radius: 3px; vertical-align: middle; }
+.legend-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.legend-line { display: inline-block; width: 22px; height: 4px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.kpi-value { font-size: 2rem; font-weight: 700; line-height: 1; }
+.kpi-label { color: #6b7280; font-size: .85rem; margin-top: .25rem; }
+.line-chart { width: 100%; height: 180px; background: #fff; }
+.chart-wrap { margin-bottom: .75rem; }
+.stats-panel th { font-weight: 500; color: #4b5563; white-space: nowrap; }
+.map-container { display: flex; gap: 1rem; align-items: flex-start; }
+.map-canvas { flex: 1 1 auto; border: 1px solid #dee2e6; border-radius: 6px; background: radial-gradient(circle, #e5e7eb 1px, transparent 1px) 0 0 / 24px 24px, #fafbfc; }
+.map-side { flex: 0 0 360px; max-height: calc(100vh - 160px); overflow-y: auto; }
+.topology-map { width: 100%; height: calc(100vh - 220px); min-height: 400px; display: block; user-select: none; touch-action: none; overflow: hidden; }
+.topology-map .map-bg { cursor: grab; }
+.topology-map.panning, .topology-map.panning .map-bg { cursor: grabbing; }
+.topology-map:not(.tool-select) .map-bg { cursor: crosshair; }
+.map-annotation { cursor: move; }
+.map-canvas { overflow: hidden; }
+.map-link { cursor: pointer; }
+.map-link:hover path:last-of-type { filter: brightness(1.2); }
+.map-node { cursor: grab; }
+.map-node:active { cursor: grabbing; }
+.node-label { fill: #111827; paint-order: stroke; stroke: #fafbfc; stroke-width: 3px; }
+.link-critical path:last-of-type { animation: pulse-critical 1.2s ease-in-out infinite; }
+@keyframes pulse-critical { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .35; } }
+.discovery-log { height: 520px; overflow-y: auto; background: #0f172a; color: #e2e8f0; padding: .75rem; font-size: 12px; }
+@media (max-width: 991px) { .map-container { flex-direction: column; } .map-side { flex-basis: auto; width: 100%; } }

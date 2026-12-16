@@ -1,0 +1,115 @@
+@page "/discovery"
+@implements IDisposable
+@inject DiscoveryService DiscoverySvc
+@inject SimulationService Simulation
+@inject TopologyService Topology
+@inject NetworkStore Store
+
+<PageTitle>Discovery - SNMP-Mapper</PageTitle>
+
+<h1 class="h3 mb-3">Topology Discovery</h1>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">SNMP scan</div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <label class="form-label small">Targets (IPs, hostnames, CIDR ranges like 10.0.0.0/24, or ranges like 10.0.0.1-50)</label>
+                    <textarea class="form-control form-control-sm" rows="4" @bind="req.Targets" placeholder="192.168.1.0/24&#10;10.10.0.1"></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Community strings (comma separated, tried in order)</label>
+                    <input class="form-control form-control-sm" @bind="req.Communities" />
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col"><label class="form-label small">Version</label>
+                        <select class="form-select form-select-sm" @bind="req.Version"><option value="2c">v2c</option><option value="1">v1</option></select></div>
+                    <div class="col"><label class="form-label small">Port</label><input type="number" class="form-control form-control-sm" @bind="req.Port" /></div>
+                    <div class="col"><label class="form-label small">Timeout (ms)</label><input type="number" class="form-control form-control-sm" @bind="req.ProbeTimeoutMs" /></div>
+                    <div class="col"><label class="form-label small">Parallel</label><input type="number" class="form-control form-control-sm" @bind="req.Parallelism" /></div>
+                </div>
+                <div class="d-flex gap-3 align-items-center mb-3">
+                    <div class="form-check"><input id="follow" class="form-check-input" type="checkbox" @bind="req.FollowNeighbors" /><label for="follow" class="form-check-label small">Follow LLDP/CDP neighbors</label></div>
+                    <div class="d-flex align-items-center gap-1"><label class="small">Max hops</label><input type="number" min="0" max="10" class="form-control form-control-sm" style="width:70px" @bind="req.MaxHops" /></div>
+                </div>
+                <div class="d-flex gap-3 align-items-center mb-3">
+                    <div class="form-check"><input id="useSnmp" class="form-check-input" type="checkbox" @bind="req.UseSnmp" /><label for="useSnmp" class="form-check-label small">SNMP</label></div>
+                    <div class="form-check">
+                        <input id="useOther" class="form-check-input" type="checkbox" @bind="req.UseAdditionalProtocols" />
+                        <label for="useOther" class="form-check-label small">
+                            Additional protocols (<a href="settings">configure</a>)
+                        </label>
+                    </div>
+                </div>
+                <div class="form-check mb-3" title="Scan all TCP ports on each discovered device">
+                    <input id="interrogate" class="form-check-input" type="checkbox" @bind="req.InterrogationMode" />
+                    <label for="interrogate" class="form-check-label small">
+                        Interrogation mode (scan all TCP ports, detect services and Prometheus exporters)
+                    </label>
+                </div>
+                @if (DiscoverySvc.IsRunning)
+                {
+                    <button class="btn btn-sm btn-danger" @onclick="DiscoverySvc.Cancel">Cancel</button>
+                    <span class="ms-2 small">Probed @DiscoverySvc.Probed / @DiscoverySvc.Total · found @DiscoverySvc.Found</span>
+                }
+                else
+                {
+                    <button class="btn btn-sm btn-primary" @onclick="Start" disabled="@string.IsNullOrWhiteSpace(req.Targets)">Start discovery</button>
+                    <button class="btn btn-sm btn-outline-secondary ms-2" disabled="@rebuilding" @onclick="RebuildAsync">@(rebuilding ? "Rebuilding…" : "Rebuild links from existing devices")</button>
+                }
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Demo / maintenance</div>
+            <div class="card-body">
+                <p class="small text-muted">No SNMP devices handy? Load a simulated campus network with synthetic, live-changing traffic to try the map, tables and alerting.</p>
+                <button class="btn btn-sm btn-success" @onclick="LoadDemo">Load demo network</button>
+                <button class="btn btn-sm btn-outline-danger ms-2" @onclick="ClearAll">Clear all devices &amp; links</button>
+                @if (info is not null) { <div class="small mt-2">@info</div> }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Discovery log</div>
+            <div class="card-body p-0">
+                <pre class="discovery-log mb-0">@string.Join("\n", DiscoverySvc.Log)</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    DiscoveryRequest req = new();
+    bool rebuilding;
+    string? info;
+
+    protected override void OnInitialized() => DiscoverySvc.Changed += OnChanged;
+
+    void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    void Start() => DiscoverySvc.Start(req);
+
+    async Task RebuildAsync()
+    {
+        rebuilding = true;
+        try { info = $"{await Topology.RebuildTopologyAsync()} new link(s) found."; }
+        finally { rebuilding = false; }
+    }
+
+    void LoadDemo()
+    {
+        Simulation.CreateDemoNetwork();
+        info = "Demo network loaded. Open the Network Map to see it.";
+    }
+
+    void ClearAll()
+    {
+        Store.Clear();
+        info = "All devices and links removed.";
+    }
+
+    public void Dispose() => DiscoverySvc.Changed -= OnChanged;
+}

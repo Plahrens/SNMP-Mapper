@@ -1,0 +1,416 @@
+@page "/map"
+@inherits LiveComponentBase
+@inject IJSRuntime JS
+@using System.Globalization
+
+<PageTitle>Network Map - SNMP-Mapper</PageTitle>
+
+@{
+    var devices = Store.Devices;
+    var views = Store.GetLinkViews();
+    var pos = devices.Where(d => d.X is not null && d.Y is not null).ToDictionary(d => d.Id, d => (x: d.X!.Value, y: d.Y!.Value));
+    var groups = views.GroupBy(v => v.Link.DeviceAId.CompareTo(v.Link.DeviceBId) < 0 ? (v.Link.DeviceAId, v.Link.DeviceBId) : (v.Link.DeviceBId, v.Link.DeviceAId));
+}
+
+<div class="d-flex align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0">Network Map</h1>
+    <div class="ms-3 small d-flex gap-3 flex-wrap">
+        @foreach (var h in new[] { HealthLevel.Normal, HealthLevel.Warning, HealthLevel.Critical, HealthLevel.Down, HealthLevel.Unknown })
+        {
+            <span><span class="legend-line" style="background:@Fmt.HealthColor(h)"></span>@h
+                @(h == HealthLevel.Warning ? $"(≥{Store.Settings.WarningPercent}%)" : h == HealthLevel.Critical ? $"(≥{Store.Settings.CriticalPercent}%)" : "")</span>
+        }
+    </div>
+    <div class="ms-auto d-flex gap-2 align-items-center">
+        <div class="form-check form-switch small mb-0"><input class="form-check-input" type="checkbox" id="lbl" @bind="showLabels" /><label class="form-check-label" for="lbl">Utilization labels</label></div>
+        <div class="form-check form-switch small mb-0"><input class="form-check-input" type="checkbox" id="unh" @bind="onlyUnhealthy" /><label class="form-check-label" for="unh">Only unhealthy links</label></div>
+        <button class="btn btn-sm btn-outline-danger" @onclick="RelayoutAsync">Auto layout</button>
+    </div>
+</div>
+
+<div class="d-flex align-items-center gap-2 mb-2 small flex-wrap">
+    <div class="btn-group btn-group-sm" role="group">
+        @foreach (var (t, label) in Tools)
+        {
+            <button class="btn @(tool == t ? "btn-primary" : "btn-outline-primary")" title="@label" @onclick="() => SetToolAsync(t)">@label</button>
+        }
+    </div>
+    <input type="color" class="form-control form-control-color form-control-sm" style="width:2.5rem" @bind="drawColor" title="Annotation color" />
+    <div class="btn-group btn-group-sm ms-2" role="group">
+        <button class="btn btn-outline-secondary" title="Zoom in" @onclick="() => ZoomAsync(1.25)">+</button>
+        <button class="btn btn-outline-secondary" title="Zoom out" @onclick="() => ZoomAsync(0.8)">&minus;</button>
+        <button class="btn btn-outline-secondary" title="Fit all to view" @onclick="FitAsync">Fit</button>
+    </div>
+    <span class="text-muted ms-2">Scroll to zoom, drag empty space (or middle mouse) to pan.</span>
+</div>
+
+<div class="map-container">
+    <div class="map-canvas">
+        <svg @ref="svgRef" viewBox="0 0 @W @H" class="topology-map tool-@tool.ToLowerInvariant()"
+             @onmousemove="OnMouseMove" @onmouseup="OnMouseUp" @onmouseleave="OnMouseUp">
+            <rect class="map-bg" x="0" y="0" width="@W" height="@H" fill="transparent" @onclick="ClearSelection" @onmousedown="OnBackgroundDown" />
+            <g class="map-viewport">
+            @foreach (var a in Store.Annotations)
+            {
+                var aid = a.Id;
+                var asel = selectedAnnotation == aid;
+                <g class="map-annotation @(asel ? "selected" : "")" @onmousedown="e => OnAnnotationDown(e, aid)" @onclick="() => OnAnnotationClick(aid)" @onclick:stopPropagation="true">
+                    @RenderAnnotation(a, asel)
+                </g>
+            }
+            @if (draft is not null)
+            {
+                <g opacity="0.6">@RenderAnnotation(draft, false)</g>
+            }
+            @foreach (var g in groups)
+            {
+                var list = g.ToList();
+                if (!pos.TryGetValue(g.Key.Item1, out var p1) || !pos.TryGetValue(g.Key.Item2, out var p2)) continue;
+                for (int k = 0; k < list.Count; k++)
+                {
+                    var v = list[k];
+                    if (onlyUnhealthy && v.Health is HealthLevel.Normal or HealthLevel.Unknown) continue;
+                    double dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+                    double nx = -dy / len, ny = dx / len;
+                    double off = (k - (list.Count - 1) / 2.0) * 26;
+                    double mx = (p1.x + p2.x) / 2 + nx * off, my = (p1.y + p2.y) / 2 + ny * off;
+                    double cx = (p1.x + p2.x) / 2 + nx * off * 2, cy = (p1.y + p2.y) / 2 + ny * off * 2;
+                    var path = $"M {N(p1.x)} {N(p1.y)} Q {N(cx)} {N(cy)} {N(p2.x)} {N(p2.y)}";
+                    var color = Fmt.HealthColor(v.Health);
+                    var width = Math.Clamp(2 + Math.Log10(Math.Max(1, v.SpeedBps) / 1e8) * 1.8, 2, 9);
+                    var isSel = selectedId == v.Link.Id;
+                    var linkId = v.Link.Id;
+                    <g class="map-link @(v.Health == HealthLevel.Critical ? "link-critical" : "") @(isSel ? "selected" : "")" @onclick="() => Select(linkId)">
+                        <title>@v.AName @v.APort ⇄ @v.BName @v.BPort | @v.State | @Fmt.Pct(v.UtilPercent) of @Fmt.Speed(v.SpeedBps)</title>
+                        <path d="@path" stroke="transparent" stroke-width="16" fill="none" />
+                        @if (isSel)
+                        {
+                            <path d="@path" stroke="#0d6efd" stroke-opacity="0.35" stroke-width="@N(width + 8)" fill="none" />
+                        }
+                        <path d="@path" stroke="@color" stroke-width="@N(width)" fill="none" stroke-linecap="round"
+                              stroke-dasharray="@(v.State == LinkState.Down ? "8 6" : v.State == LinkState.Unknown ? "2 4" : "none")" />
+                        @if (showLabels && v.State == LinkState.Up)
+                        {
+                            <g>
+                                <rect x="@N(mx - 20)" y="@N(my - 8)" width="40" height="16" rx="4" fill="white" stroke="@color" />
+                                <text x="@N(mx)" y="@N(my + 4)" text-anchor="middle" font-size="10" fill="#111">@v.UtilPercent.ToString("0")%</text>
+                            </g>
+                        }
+                    </g>
+                }
+            }
+            @foreach (var d in devices)
+            {
+                if (!pos.TryGetValue(d.Id, out var p)) continue;
+                var id = d.Id;
+                var isSel = selectedId == id;
+                var unhealthy = views.Any(v => (v.Link.DeviceAId == id || v.Link.DeviceBId == id) && v.Health is HealthLevel.Critical or HealthLevel.Down);
+                <g class="map-node" transform="translate(@N(p.x),@N(p.y))"
+                   @onmousedown="e => OnMouseDown(e, id)" @onclick="() => OnNodeClick(id)">
+                    <title>@d.Name (@d.IpAddress) - @d.Status</title>
+                    @if (isSel)
+                    {
+                        <circle r="28" fill="none" stroke="#0d6efd" stroke-width="3" />
+                    }
+                    <circle r="21" fill="@RoleColor(d.Role)" stroke="@(d.Status == DeviceStatus.Up ? (unhealthy ? "#dc3545" : "#1f9d55") : d.Status == DeviceStatus.Down ? "#dc3545" : "#9aa0a6")" stroke-width="4" />
+                    <text text-anchor="middle" dy="5" font-size="15" font-weight="700" fill="white">@Fmt.RoleIcon(d.Role)</text>
+                    <text text-anchor="middle" y="38" font-size="12" class="node-label">@d.Name</text>
+                </g>
+            }
+            </g>
+        </svg>
+    </div>
+    <div class="map-side card">
+        <div class="card-body">
+            @if (selectedAnnotation is { } said && Store.Annotations.FirstOrDefault(a => a.Id == said) is { } sa)
+            {
+                <button type="button" class="btn-close float-end" @onclick="ClearSelection"></button>
+                <h6>Annotation (@sa.Kind)</h6>
+                @if (sa.Kind == AnnotationKind.Text)
+                {
+                    <label class="form-label small mb-0">Text</label>
+                    <textarea class="form-control form-control-sm mb-2" rows="3" value="@sa.Text" @onchange="e => UpdateAnnotation(sa, a => a.Text = e.Value?.ToString())"></textarea>
+                    <label class="form-label small mb-0">Font size</label>
+                    <input type="number" min="6" max="96" class="form-control form-control-sm mb-2" value="@sa.FontSize" @onchange="e => UpdateAnnotation(sa, a => a.FontSize = double.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var f) ? Math.Clamp(f, 6, 96) : a.FontSize)" />
+                }
+                <label class="form-label small mb-0">Color</label>
+                <input type="color" class="form-control form-control-color form-control-sm mb-2" value="@sa.Color" @onchange="e => UpdateAnnotation(sa, a => a.Color = e.Value?.ToString() ?? a.Color)" />
+                <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteAnnotation(sa.Id)">Delete annotation</button>
+                <p class="small text-muted mt-2 mb-0">Drag to move. Press Delete via the button above.</p>
+            }
+            else if (selectedId is { } sid && Store.GetDevice(sid) is { } sd)
+            {
+                <button type="button" class="btn-close float-end" @onclick="ClearSelection"></button>
+                <DeviceStatsPanel Device="sd" Compact="true" />
+            }
+            else if (selectedId is { } lid && Store.GetLinkView(lid) is { } lv)
+            {
+                <button type="button" class="btn-close float-end" @onclick="ClearSelection"></button>
+                <LinkStatsPanel View="lv" Compact="true" />
+            }
+            else
+            {
+                <h6>Selection</h6>
+                <p class="small text-muted mb-2">Click a device or link to view its live statistics. Drag devices to rearrange the map.</p>
+                <div class="small">
+                    <div><b>@devices.Count</b> devices, <b>@views.Count</b> links</div>
+                    <div class="text-danger">@views.Count(v => v.Health == HealthLevel.Critical) critical</div>
+                    <div class="text-warning">@views.Count(v => v.Health == HealthLevel.Warning) warning</div>
+                    <div>@views.Count(v => v.Health == HealthLevel.Down) down</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    const double W = 1200, H = 800;
+    [SupplyParameterFromQuery(Name = "select")] public Guid? SelectParam { get; set; }
+
+    ElementReference svgRef;
+    Guid? selectedId;
+    Guid? dragId;
+    bool dragMoved, moveInFlight, showLabels = true, onlyUnhealthy;
+
+    static string N(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+    static string RoleColor(string role) => role switch
+    {
+        "Router" => "#1d4ed8",
+        "Switch" => "#0f766e",
+        "Firewall" => "#b45309",
+        "Server" => "#6d28d9",
+        "AccessPoint" => "#0891b2",
+        _ => "#475569"
+    };
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        selectedId = SelectParam;
+        var devices = Store.Devices;
+        if (devices.Any(d => d.X is null || d.Y is null))
+        {
+            MapLayout.Compute(devices, Store.Links, W, H, all: false);
+            Store.Save();
+        }
+    }
+
+    protected override void OnDataChanged()
+    {
+        var devices = Store.Devices;
+        if (devices.Any(d => d.X is null || d.Y is null))
+        {
+            MapLayout.Compute(devices, Store.Links, W, H, all: false);
+            Store.Save();
+        }
+    }
+
+    void Relayout()
+    {
+        MapLayout.Compute(Store.Devices, Store.Links, W, H, all: true);
+        Store.Save();
+    }
+
+    async Task RelayoutAsync()
+    {
+        var ok = await JS.InvokeAsync<bool>("snmpMap.confirm",
+            "Auto layout will reposition ALL devices on the map and discard your manual arrangement. This cannot be undone.\n\nContinue?");
+        if (!ok) return;
+        Relayout();
+        await FitAsync();
+    }
+
+    static readonly (string, string)[] Tools =
+        [("Select", "Select / pan"), ("Text", "Text"), ("Rectangle", "Rectangle"), ("Ellipse", "Ellipse"), ("Line", "Line")];
+    string tool = "Select";
+    string drawColor = "#334155";
+    Guid? selectedAnnotation;
+    Guid? dragAnnotation;
+    MapAnnotation? draft;
+    (double x, double y) dragStart, dragOrigin;
+    bool jsReady;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            if (firstRender)
+            {
+                await JS.InvokeVoidAsync("snmpMap.initPanZoom", svgRef);
+                jsReady = true;
+                await FitAsync();
+            }
+            else if (jsReady) await JS.InvokeVoidAsync("snmpMap.reapply", svgRef);
+        }
+        catch (JSDisconnectedException) { }
+    }
+
+    async Task SetToolAsync(string t)
+    {
+        tool = t;
+        await JS.InvokeVoidAsync("snmpMap.setTool", svgRef, t.ToLowerInvariant());
+    }
+
+    async Task ZoomAsync(double f) => await JS.InvokeVoidAsync("snmpMap.zoom", svgRef, f);
+
+    async Task FitAsync()
+    {
+        var xs = new List<double>(); var ys = new List<double>();
+        foreach (var d in Store.Devices.Where(d => d.X is not null && d.Y is not null)) { xs.Add(d.X!.Value); ys.Add(d.Y!.Value); }
+        foreach (var a in Store.Annotations) { xs.Add(a.X); xs.Add(a.X + a.W); ys.Add(a.Y); ys.Add(a.Y + a.H); }
+        if (xs.Count == 0) { xs.AddRange([0, W]); ys.AddRange([0, H]); }
+        await JS.InvokeVoidAsync("snmpMap.fit", svgRef, xs.Min(), ys.Min(), xs.Max(), ys.Max() + 40);
+    }
+
+    async Task<(double x, double y)> ToMapAsync(MouseEventArgs e)
+    {
+        var p = await JS.InvokeAsync<double[]>("snmpMap.toSvg", svgRef, e.ClientX, e.ClientY);
+        return (p[0], p[1]);
+    }
+
+    async Task OnBackgroundDown(MouseEventArgs e)
+    {
+        if (tool == "Select" || e.Button != 0) return;
+        var p = await ToMapAsync(e);
+        if (tool == "Text")
+        {
+            var text = await JS.InvokeAsync<string?>("snmpMap.prompt", "Annotation text:", "");
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                var a = new MapAnnotation { Kind = AnnotationKind.Text, X = p.x, Y = p.y, Text = text, Color = drawColor };
+                Store.AddAnnotation(a);
+                selectedAnnotation = a.Id;
+                justDrew = true;
+            }
+            return;
+        }
+        var kind = Enum.Parse<AnnotationKind>(tool);
+        draft = new MapAnnotation { Kind = kind, X = p.x, Y = p.y, Color = drawColor };
+        dragStart = p;
+    }
+
+    void OnAnnotationDown(MouseEventArgs e, Guid id)
+    {
+        if (tool != "Select" || e.Button != 0) return;
+        dragAnnotation = id;
+        dragMoved = false;
+        dragStart = (double.NaN, double.NaN);
+    }
+
+    void OnAnnotationClick(Guid id)
+    {
+        if (!dragMoved) { selectedAnnotation = id; selectedId = null; }
+        dragMoved = false;
+    }
+
+    void UpdateAnnotation(MapAnnotation a, Action<MapAnnotation> change)
+    {
+        change(a);
+        Store.Save();
+        Store.NotifyChanged();
+    }
+
+    void DeleteAnnotation(Guid id)
+    {
+        Store.RemoveAnnotation(id);
+        selectedAnnotation = null;
+    }
+
+    RenderFragment RenderAnnotation(MapAnnotation a, bool sel) => __builder =>
+    {
+        var stroke = sel ? "#0d6efd" : a.Color;
+        double x = Math.Min(a.X, a.X + a.W), y = Math.Min(a.Y, a.Y + a.H), w = Math.Abs(a.W), h = Math.Abs(a.H);
+        switch (a.Kind)
+        {
+            case AnnotationKind.Rectangle:
+                <rect x="@N(x)" y="@N(y)" width="@N(w)" height="@N(h)" rx="6" fill="@a.Color" fill-opacity="0.08" stroke="@stroke" stroke-width="2" />
+                break;
+            case AnnotationKind.Ellipse:
+                <ellipse cx="@N(x + w / 2)" cy="@N(y + h / 2)" rx="@N(w / 2)" ry="@N(h / 2)" fill="@a.Color" fill-opacity="0.08" stroke="@stroke" stroke-width="2" />
+                break;
+            case AnnotationKind.Line:
+                <line x1="@N(a.X)" y1="@N(a.Y)" x2="@N(a.X + a.W)" y2="@N(a.Y + a.H)" stroke="transparent" stroke-width="12" />
+                <line x1="@N(a.X)" y1="@N(a.Y)" x2="@N(a.X + a.W)" y2="@N(a.Y + a.H)" stroke="@stroke" stroke-width="2" stroke-linecap="round" />
+                break;
+            default:
+                var lines = (a.Text ?? "").Split('\n');
+                <g>
+                <text x="@N(a.X)" y="@N(a.Y)" font-size="@N(a.FontSize)" fill="@a.Color" text-decoration="@(sel ? "underline" : "none")">
+                    @for (int i = 0; i < lines.Length; i++)
+                    {
+                        <tspan x="@N(a.X)" dy="@(i == 0 ? "0" : N(a.FontSize * 1.2))">@lines[i]</tspan>
+                    }
+                </text>
+                </g>
+                break;
+        }
+    };
+
+    void Select(Guid id) { selectedId = id; selectedAnnotation = null; }
+    void ClearSelection()
+    {
+        if (justDrew) { justDrew = false; return; }
+        selectedId = null; selectedAnnotation = null;
+    }
+    bool justDrew;
+
+    void OnNodeClick(Guid id)
+    {
+        if (!dragMoved) { selectedId = id; selectedAnnotation = null; }
+        dragMoved = false;
+    }
+
+    void OnMouseDown(MouseEventArgs e, Guid id)
+    {
+        if (tool != "Select" || e.Button != 0) return;
+        dragId = id;
+        dragMoved = false;
+    }
+
+    async Task OnMouseMove(MouseEventArgs e)
+    {
+        if ((dragId is null && dragAnnotation is null && draft is null) || moveInFlight || e.Buttons == 0) return;
+        moveInFlight = true;
+        try
+        {
+            var p = await ToMapAsync(e);
+            if (draft is not null)
+            {
+                draft.W = p.x - dragStart.x;
+                draft.H = p.y - dragStart.y;
+            }
+            else if (dragAnnotation is { } aid && Store.Annotations.FirstOrDefault(a => a.Id == aid) is { } an)
+            {
+                if (double.IsNaN(dragStart.x)) { dragStart = p; dragOrigin = (an.X, an.Y); }
+                an.X = dragOrigin.x + p.x - dragStart.x;
+                an.Y = dragOrigin.y + p.y - dragStart.y;
+                dragMoved = true;
+            }
+            else if (dragId is { } id && Store.GetDevice(id) is { } d)
+            {
+                d.X = p.x;
+                d.Y = p.y;
+                dragMoved = true;
+            }
+        }
+        finally { moveInFlight = false; }
+    }
+
+    void OnMouseUp()
+    {
+        if (draft is not null)
+        {
+            if (Math.Abs(draft.W) > 4 || Math.Abs(draft.H) > 4)
+            {
+                Store.AddAnnotation(draft);
+                selectedAnnotation = draft.Id;
+                justDrew = true;
+            }
+            draft = null;
+        }
+        if ((dragId is not null || dragAnnotation is not null) && dragMoved) Store.Save();
+        dragId = null;
+        dragAnnotation = null;
+    }
+}

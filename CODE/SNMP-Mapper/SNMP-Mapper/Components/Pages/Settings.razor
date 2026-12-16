@@ -1,0 +1,204 @@
+@page "/settings"
+@inject NetworkStore Store
+@inject ReachabilityService Reach
+
+<PageTitle>Settings - SNMP-Mapper</PageTitle>
+
+<h1 class="h3 mb-3">Settings</h1>
+
+<ul class="nav nav-tabs mb-3" style="max-width:760px">
+    <li class="nav-item"><button class="nav-link @(tab == "general" ? "active" : "")" @onclick="@(() => tab = "general")">Thresholds &amp; polling</button></li>
+    <li class="nav-item"><button class="nav-link @(tab == "protocols" ? "active" : "")" @onclick="@(() => tab = "protocols")">Discovery protocols</button></li>
+</ul>
+
+<div class="card" style="max-width:760px">
+    <div class="card-body">
+        @if (tab == "general")
+        {
+            <div class="row g-3">
+                <div class="col-6">
+                    <label class="form-label small">Warning utilization (%)</label>
+                    <input type="number" step="1" min="0" max="100" class="form-control form-control-sm" @bind="s.WarningPercent" />
+                    <div class="form-text"><span class="legend-line" style="background:@Fmt.HealthColor(HealthLevel.Warning)"></span>Links turn this color</div>
+                </div>
+                <div class="col-6">
+                    <label class="form-label small">Critical utilization (%)</label>
+                    <input type="number" step="1" min="0" max="100" class="form-control form-control-sm" @bind="s.CriticalPercent" />
+                    <div class="form-text"><span class="legend-line" style="background:@Fmt.HealthColor(HealthLevel.Critical)"></span>Links turn this color</div>
+                </div>
+                <div class="col-6">
+                    <label class="form-label small">Error rate warning (errors/s)</label>
+                    <input type="number" step="0.1" min="0" class="form-control form-control-sm" @bind="s.ErrorRateWarning" />
+                </div>
+                <div class="col-6">
+                    <label class="form-label small">Poll interval (seconds)</label>
+                    <input type="number" min="1" class="form-control form-control-sm" @bind="s.PollIntervalSeconds" />
+                </div>
+                <div class="col-6">
+                    <label class="form-label small">History samples kept per interface</label>
+                    <input type="number" min="10" class="form-control form-control-sm" @bind="s.HistoryLength" />
+                </div>
+                <div class="col-6">
+                    <label class="form-label small">Neighbor (LLDP/CDP) refresh (minutes)</label>
+                    <input type="number" min="1" class="form-control form-control-sm" @bind="s.NeighborRefreshMinutes" />
+                </div>
+                <div class="col-6">
+                    <label class="form-label small">SNMP timeout (ms)</label>
+                    <input type="number" min="100" class="form-control form-control-sm" @bind="s.SnmpTimeoutMs" />
+                </div>
+            </div>
+        }
+        else
+        {
+            var p = s.Protocols;
+            <p class="small text-muted">These protocols are used during discovery (in addition to SNMP) to find devices that don't answer SNMP.
+                The methods that succeed are saved on the device and reused for its periodic presence check.</p>
+
+            <h6 class="mt-2">ICMP ping</h6>
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-4 form-check form-switch ms-2"><input id="ping" class="form-check-input" type="checkbox" @bind="p.PingEnabled" /><label for="ping" class="form-check-label">Enabled</label></div>
+                <div class="col-3"><label class="form-label small">Timeout (ms)</label><input type="number" min="100" class="form-control form-control-sm" @bind="p.PingTimeoutMs" /></div>
+            </div>
+
+            <h6>Service probes (TCP / HTTP / HTTPS)</h6>
+            <div class="row g-2 align-items-end mb-2">
+                <div class="col-3 form-check form-switch ms-2">
+                    <input id="tcp" class="form-check-input" type="checkbox" @bind="p.TcpEnabled" />
+                    <label for="tcp" class="form-check-label">Enabled</label>
+                </div>
+                <div class="col-2">
+                    <label class="form-label small">TCP timeout (ms)</label>
+                    <input type="number" min="100" class="form-control form-control-sm" @bind="p.TcpTimeoutMs" />
+                </div>
+                <div class="col-2">
+                    <label class="form-label small">HTTP timeout (ms)</label>
+                    <input type="number" min="100" class="form-control form-control-sm" @bind="p.HttpTimeoutMs" />
+                </div>
+                <div class="col-4 form-check ms-2">
+                    <input id="cert" class="form-check-input" type="checkbox" @bind="p.HttpIgnoreCertificateErrors" />
+                    <label for="cert" class="form-check-label small">Ignore certificate errors</label>
+                </div>
+            </div>
+            <table class="table table-sm align-middle mb-1">
+                <thead>
+                    <tr>
+                        <th style="width:50px">On</th>
+                        <th>Name</th>
+                        <th style="width:160px">Type</th>
+                        <th style="width:100px">Port</th>
+                        <th>Path (web only)</th>
+                        <th style="width:40px"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var probe in p.Probes)
+                    {
+                        <tr>
+                            <td><input class="form-check-input" type="checkbox" @bind="probe.Enabled" /></td>
+                            <td><input class="form-control form-control-sm" @bind="probe.Name" placeholder="e.g. Web admin" /></td>
+                            <td>
+                                <select class="form-select form-select-sm" value="@probe.Type" @onchange="e => SetType(probe, e.Value?.ToString())">
+                                    @foreach (var t in Enum.GetValues<ServiceProbeType>())
+                                    {
+                                        <option value="@t">@ProbeLabel(t)</option>
+                                    }
+                                </select>
+                            </td>
+                            <td><input type="number" min="1" max="65535" class="form-control form-control-sm" @bind="probe.Port" /></td>
+                            <td>
+                                @if (probe.IsWeb)
+                                {
+                                    <input class="form-control form-control-sm" @bind="probe.Path" placeholder="/" />
+                                }
+                            </td>
+                            <td><button class="btn btn-sm btn-link text-danger p-0" title="Remove" @onclick="() => p.Probes.Remove(probe)">✕</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <button class="btn btn-sm btn-outline-secondary mb-1" @onclick="AddProbe">+ Add probe</button>
+            <div class="small text-muted mb-3">
+                HTTP/HTTPS/Prometheus entries send a web request (any response counts as present); all others try a TCP connect.
+                The entry name is copied to the device's Services list when the probe succeeds.
+            </div>
+
+            <div class="form-check mb-3"><input id="dns" class="form-check-input" type="checkbox" @bind="p.ResolveHostNames" /><label for="dns" class="form-check-label small">Use reverse DNS to name devices found without SNMP</label></div>
+
+            <div class="border rounded p-2 bg-light">
+                <div class="small fw-semibold mb-1">Test these settings against an address</div>
+                <div class="d-flex gap-2">
+                    <input class="form-control form-control-sm" style="max-width:220px" @bind="testIp" placeholder="192.168.1.10" />
+                    <button class="btn btn-sm btn-outline-primary" disabled="@testing" @onclick="TestAsync">@(testing ? "Testing…" : "Test")</button>
+                </div>
+                @if (testResult is not null) { <div class="small mt-2">@testResult</div> }
+            </div>
+        }
+        <button class="btn btn-sm btn-primary mt-3" @onclick="Save">Save</button>
+        @if (message is not null) { <span class="small ms-2 @(ok ? "text-success" : "text-danger")">@message</span> }
+    </div>
+</div>
+
+@code {
+    ThresholdSettings s = new();
+    string tab = "general", testIp = "";
+    string? message, testResult;
+    bool ok, testing;
+
+    protected override void OnInitialized() => Load();
+
+    void Load()
+    {
+        // Deep copy so edits are only applied on Save.
+        s = System.Text.Json.JsonSerializer.Deserialize<ThresholdSettings>(System.Text.Json.JsonSerializer.Serialize(Store.Settings)) ?? new();
+    }
+
+    void Save()
+    {
+        if (s.WarningPercent >= s.CriticalPercent) { message = "Warning threshold must be lower than critical."; ok = false; return; }
+        if (s.Protocols.Probes.Any(p => p.Port is < 1 or > 65535)) { message = "Every service probe needs a port between 1 and 65535."; ok = false; return; }
+        if (s.Protocols.TcpEnabled && !s.Protocols.Probes.Any(p => p.Enabled)) { message = "Enable at least one service probe."; ok = false; return; }
+        s.PollIntervalSeconds = Math.Max(1, s.PollIntervalSeconds);
+        s.HistoryLength = Math.Max(10, s.HistoryLength);
+        Store.UpdateSettings(s);
+        Load();
+        message = "Saved.";
+        ok = true;
+    }
+
+    static string ProbeLabel(ServiceProbeType t) => t switch
+    {
+        ServiceProbeType.Tcp => "TCP port",
+        ServiceProbeType.Http => "HTTP",
+        ServiceProbeType.Https => "HTTPS",
+        ServiceProbeType.Mysql => "MySQL",
+        ServiceProbeType.Postgres => "PostgreSQL",
+        ServiceProbeType.Mssql => "MS SQL",
+        _ => t.ToString().ToUpperInvariant()
+    };
+
+    void AddProbe() => s.Protocols.Probes.Add(new ServiceProbe { Type = ServiceProbeType.Tcp });
+
+    void SetType(ServiceProbe p, string? value)
+    {
+        if (!Enum.TryParse<ServiceProbeType>(value, out var t)) return;
+        var oldDefault = ServiceProbe.DefaultPort(p.Type);
+        p.Type = t;
+        var def = ServiceProbe.DefaultPort(t);
+        if (def > 0 && (p.Port <= 0 || p.Port == oldDefault)) p.Port = def;
+        if (string.IsNullOrWhiteSpace(p.Name)) p.Name = t.ToString().ToUpperInvariant();
+    }
+
+    async Task TestAsync()
+    {
+        if (string.IsNullOrWhiteSpace(testIp)) return;
+        testing = true;
+        testResult = null;
+        try
+        {
+            var found = await Reach.DetectAsync(testIp.Trim(), s.Protocols, CancellationToken.None);
+            testResult = found.Count == 0 ? "No response on any enabled protocol." : string.Join(" · ", found.Select(f => $"{f.Key}: {f.Detail}"));
+        }
+        catch (Exception ex) { testResult = ex.Message; }
+        finally { testing = false; }
+    }
+}

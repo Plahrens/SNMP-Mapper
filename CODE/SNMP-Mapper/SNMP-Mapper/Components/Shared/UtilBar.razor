@@ -1,0 +1,13 @@
+@{
+    var color = Fmt.HealthColor(Health);
+    var width = Math.Clamp(Percent, 0, 100);
+}
+<div class="util-bar" title="@Fmt.Pct(Percent)">
+    <div class="util-bar-fill" style="width:@(width.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%;background:@color"></div>
+    <span class="util-bar-label">@Fmt.Pct(Percent)</span>
+</div>
+
+@code {
+    [Parameter] public double Percent { get; set; }
+    [Parameter] public HealthLevel Health { get; set; }
+}

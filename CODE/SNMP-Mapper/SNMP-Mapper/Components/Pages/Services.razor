@@ -1,0 +1,208 @@
+@page "/services"
+@inherits LiveComponentBase
+@inject PollingService Poller
+
+<PageTitle>Services - SNMP-Mapper</PageTitle>
+
+<h1 class="h3 mb-3">Services</h1>
+
+<div class="row g-3">
+    <div class="@(selected is null ? "col-12" : "col-lg-7")">
+        <div class="d-flex gap-2 mb-2">
+            <input class="form-control form-control-sm" placeholder="Filter by service, port, device or IP…" @bind="filter" @bind:event="oninput" />
+            <select class="form-select form-select-sm" style="width:auto" @bind="stateFilter">
+                <option value="">All states</option>
+                <option value="up">Up</option>
+                <option value="down">Down</option>
+                <option value="unknown">Not checked</option>
+            </select>
+        </div>
+        <table class="table table-sm table-hover clickable align-middle">
+            <thead>
+                <tr><th>State</th><th>Service</th><th>Port</th><th>Device</th><th>IP</th><th>Availability</th><th>Response</th><th>Uptime</th><th>Last check</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Filtered())
+                {
+                    var st = e.Stats;
+                    var key = e.Key;
+                    <tr class="@(selected?.Key == key ? "table-active" : "")" @onclick="() => selectedKey = key">
+                        <td><span class="badge @StateBadge(st.IsUp)">@StateText(st.IsUp)</span></td>
+                        <td>
+                            @e.Name
+                            @if (e.Kind == EntryKind.Snmp) { <span class="badge bg-primary ms-1">SNMP</span> }
+                            @if (e.Kind == EntryKind.Prometheus || e.Service?.IsPrometheusExporter == true) { <span class="badge bg-warning text-dark ms-1">prom</span> }
+                        </td>
+                        <td>@e.Protocol/@e.Port</td>
+                        <td><a href="devices/@e.Device.Id" @onclick:stopPropagation>@e.Device.Name</a></td>
+                        <td>@e.Device.IpAddress</td>
+                        <td>@(st.AvailabilityPercent is { } a ? $"{a:0.#}%" : "-") <span class="small text-muted">(@st.Responses/@st.Queries)</span></td>
+                        <td>@(st.LastRttMs is { } r && st.IsUp == true ? $"{r:0} ms" : "-")</td>
+                        <td>@(st.UpSince is { } u ? Fmt.Uptime(DateTime.UtcNow - u) : "-")</td>
+                        <td class="small text-muted">@Fmt.Ago(st.LastCheck)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Entries().Any())
+        {
+            <div class="text-muted small">No services known yet. Run discovery with interrogation mode, interrogate a device, or add services on a device's page.</div>
+        }
+    </div>
+    @if (selected is { } s)
+    {
+        var st = s.Stats;
+        <div class="col-lg-5">
+            <div class="card sticky-top" style="top:1rem">
+                <div class="card-body">
+                    <button type="button" class="btn-close float-end" @onclick="() => selectedKey = null"></button>
+                    <h5 class="mb-0">@s.Name <span class="badge @StateBadge(st.IsUp)">@StateText(st.IsUp)</span></h5>
+                    <div class="small text-muted mb-2">@s.Protocol/@s.Port on <a href="devices/@s.Device.Id">@s.Device.Name</a> (@s.Device.IpAddress)</div>
+
+                    <div class="row row-cols-2 g-2 small mb-2">
+                        <div><b>Queries:</b> @st.Queries</div>
+                        <div><b>Responses:</b> @st.Responses</div>
+                        <div><b>Failures:</b> @st.Failures</div>
+                        <div><b>Availability:</b> @(st.AvailabilityPercent is { } a ? $"{a:0.##}%" : "-")</div>
+                        <div><b>Last response:</b> @(st.LastRttMs is { } r ? $"{r:0.#} ms" : "-")</div>
+                        <div><b>Avg response:</b> @(st.AvgRttMs is { } avg ? $"{avg:0.#} ms" : "-")</div>
+                        <div><b>@(st.IsUp == false ? "Down for" : "Uptime"):</b> @(st.IsUp == false && st.DownSince is { } ds ? Fmt.Uptime(DateTime.UtcNow - ds) : st.UpSince is { } us ? Fmt.Uptime(DateTime.UtcNow - us) : "-")</div>
+                        <div><b>Consecutive failures:</b> @st.ConsecutiveFailures</div>
+                        <div><b>Last check:</b> @Fmt.Ago(st.LastCheck)</div>
+                        <div><b>Last seen:</b> @Fmt.Ago(st.LastResponse ?? s.Service?.LastSeenUtc)</div>
+                        <div><b>Monitoring since:</b> @st.MonitoringSince.ToLocalTime().ToString("g")</div>
+                        @if (s.Service is { } svc)
+                        {
+                            <div><b>Discovered:</b> @svc.DiscoveredUtc.ToLocalTime().ToString("g")</div>
+                        }
+                    </div>
+                    @if (st.LastError is not null)
+                    {
+                        <div class="alert alert-danger py-1 small">@st.LastError</div>
+                    }
+                    @if (s.Service?.Banner is { Length: > 0 } banner)
+                    {
+                        <div class="small mb-2"><b>Banner:</b> <code>@banner</code></div>
+                    }
+
+                    <LineChart Title="Response time (ms)" Format="@(v => v.ToString("0") + " ms")"
+                               Series="@([new LineChart.ChartSeries("RTT", "#0d6efd", st.History.Where(h => h.RttMs is not null).Select(h => new LineChart.ChartPoint(h.Time, h.RttMs!.Value)).ToList()),
+                                         new LineChart.ChartSeries("Failed", "#dc3545", st.History.Select(h => new LineChart.ChartPoint(h.Time, h.RttMs is null ? 1 : 0)).ToList())])" />
+
+                    @if (s.Kind == EntryKind.Snmp)
+                    {
+                        var d = s.Device;
+                        <h6 class="mt-3">SNMP metrics</h6>
+                        <div class="row row-cols-2 g-2 small">
+                            <div><b>sysName:</b> @d.Name</div>
+                            <div><b>Version:</b> v@d.SnmpVersion</div>
+                            <div><b>Device uptime:</b> @Fmt.Uptime(d.Uptime)</div>
+                            <div><b>Role:</b> @d.Role</div>
+                            <div><b>Interfaces up:</b> @d.Interfaces.Count(i => i.OperUp)/@d.Interfaces.Count</div>
+                            <div><b>Neighbors:</b> @d.Neighbors.Count</div>
+                            <div><b>Total in:</b> @Fmt.Bps(d.Interfaces.Sum(i => i.InBps))</div>
+                            <div><b>Total out:</b> @Fmt.Bps(d.Interfaces.Sum(i => i.OutBps))</div>
+                            <div><b>Errors/s:</b> @d.Interfaces.Sum(i => i.ErrorRate).ToString("0.##")</div>
+                            <div><b>Location:</b> @(d.Location ?? "-")</div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(d.SysDescr)) { <div class="small text-muted mt-1">@d.SysDescr</div> }
+                        <table class="table table-sm small mt-2 mb-0">
+                            <thead><tr><th>Interface</th><th>State</th><th>In</th><th>Out</th><th>Util</th></tr></thead>
+                            <tbody>
+                                @foreach (var i in d.Interfaces.Where(i => i.OperUp).OrderByDescending(i => i.MaxUtil).Take(10))
+                                {
+                                    <tr><td>@i.Name</td><td>@(i.OperUp ? "up" : "down")</td><td>@Fmt.Bps(i.InBps)</td><td>@Fmt.Bps(i.OutBps)</td><td>@Fmt.Pct(i.MaxUtil)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else if ((s.Kind == EntryKind.Prometheus || s.Service?.IsPrometheusExporter == true) && s.Device.Metrics is { } m)
+                    {
+                        <h6 class="mt-3">Exporter metrics <span class="badge bg-secondary">@m.ExporterType</span></h6>
+                        @if (m.Error is not null) { <div class="alert alert-danger py-1 small">@m.Error</div> }
+                        <div class="row row-cols-2 g-2 small">
+                            <div><b>CPU:</b> @(m.CpuPercent is { } c ? Fmt.Pct(c) : "-")</div>
+                            <div><b>Memory:</b> @Fmt.Bytes(m.MemUsedBytes) / @Fmt.Bytes(m.MemTotalBytes)</div>
+                            <div><b>Disk:</b> @Fmt.Bytes(m.DiskUsedBytes) / @Fmt.Bytes(m.DiskTotalBytes)</div>
+                            <div><b>Load (1m):</b> @(m.Load1?.ToString("0.00") ?? "-")</div>
+                            <div><b>Host uptime:</b> @(m.UptimeSeconds is { } u ? Fmt.Uptime(TimeSpan.FromSeconds(u)) : "-")</div>
+                            <div><b>Series:</b> @m.SeriesCount</div>
+                            <div><b>Net in:</b> @(m.NetRxBytesPerSec is { } rx ? Fmt.Bps(rx * 8) : "-")</div>
+                            <div><b>Net out:</b> @(m.NetTxBytesPerSec is { } tx ? Fmt.Bps(tx * 8) : "-")</div>
+                            <div><b>Scraped:</b> @Fmt.Ago(m.Scraped)</div>
+                            <div><b>URL:</b> <span class="text-break">@s.Device.Prometheus.Url</span></div>
+                        </div>
+                        <details class="mt-2">
+                            <summary class="small">Raw metrics (@m.Samples.Count shown)</summary>
+                            <input class="form-control form-control-sm my-1" placeholder="Filter" @bind="metricFilter" @bind:event="oninput" />
+                            <div style="max-height:240px;overflow:auto">
+                                <table class="table table-sm small mb-0">
+                                    @foreach (var kv in m.Samples.Where(k => string.IsNullOrEmpty(metricFilter) || k.Key.Contains(metricFilter, StringComparison.OrdinalIgnoreCase)))
+                                    {
+                                        <tr><td class="font-monospace">@kv.Key</td><td class="text-end">@kv.Value.ToString("G6")</td></tr>
+                                    }
+                                </table>
+                            </div>
+                        </details>
+                    }
+                    @if (s.Service is { } check)
+                    {
+                        <button class="btn btn-sm btn-outline-primary mt-2" disabled="@st.InFlight" @onclick="() => Poller.CheckServiceAsync(s.Device, check)">Check now</button>
+                    }
+                    else if (s.Kind == EntryKind.Prometheus)
+                    {
+                        <button class="btn btn-sm btn-outline-primary mt-2" @onclick="() => Poller.ScrapeAsync(s.Device)">Scrape now</button>
+                    }
+                    else if (s.Kind == EntryKind.Snmp)
+                    {
+                        <button class="btn btn-sm btn-outline-primary mt-2" @onclick="() => Poller.PollDeviceAsync(s.Device)">Poll now</button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    enum EntryKind { Tcp, Snmp, Prometheus }
+
+    record Entry(string Key, EntryKind Kind, Device Device, DeviceService? Service, string Name, string Protocol, int Port, ServiceStats Stats);
+
+    string filter = "", stateFilter = "";
+    string? selectedKey, metricFilter;
+    Entry? selected => selectedKey is null ? null : Entries().FirstOrDefault(e => e.Key == selectedKey);
+
+    IEnumerable<Entry> Entries()
+    {
+        foreach (var d in Store.Devices)
+        {
+            if (d.SnmpEnabled && !d.IsSimulated)
+                yield return new Entry($"{d.Id}:snmp", EntryKind.Snmp, d, null, "SNMP agent", "udp", d.Port, d.SnmpStats);
+            var promPort = PromPort(d);
+            if (d.Prometheus.Enabled && !string.IsNullOrWhiteSpace(d.Prometheus.Url) && !d.Services.Any(s => s.Port == promPort))
+                yield return new Entry($"{d.Id}:prom", EntryKind.Prometheus, d, null, "Prometheus exporter", "http", promPort, d.PrometheusStats);
+            foreach (var s in d.Services)
+                yield return new Entry($"{d.Id}:tcp:{s.Port}", s.IsPrometheusExporter ? EntryKind.Prometheus : EntryKind.Tcp, d, s, s.Name, "tcp", s.Port, s.Stats);
+        }
+    }
+
+    static int PromPort(Device d) => Uri.TryCreate(d.Prometheus.Url, UriKind.Absolute, out var u) ? u.Port : 0;
+
+    IEnumerable<Entry> Filtered() => Entries()
+        .Where(e => string.IsNullOrWhiteSpace(filter)
+            || e.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)
+            || e.Port.ToString() == filter.Trim()
+            || e.Device.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)
+            || e.Device.IpAddress.Contains(filter))
+        .Where(e => stateFilter switch
+        {
+            "up" => e.Stats.IsUp == true,
+            "down" => e.Stats.IsUp == false,
+            "unknown" => e.Stats.IsUp is null,
+            _ => true
+        })
+        .OrderBy(e => e.Device.Name).ThenBy(e => e.Port);
+
+    static string StateText(bool? up) => up switch { true => "Up", false => "Down", _ => "?" };
+    static string StateBadge(bool? up) => up switch { true => "bg-success", false => "bg-danger", _ => "bg-secondary" };
+}

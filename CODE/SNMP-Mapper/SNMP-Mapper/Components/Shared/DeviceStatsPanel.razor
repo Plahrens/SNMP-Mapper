@@ -1,0 +1,51 @@
+@{
+    var d = Device;
+    var links = Store.GetLinkViewsForDevice(d.Id);
+    var active = d.Interfaces.Where(i => i.OperUp).ToList();
+    double totalIn = active.Sum(i => i.InBps), totalOut = active.Sum(i => i.OutBps);
+}
+<div class="stats-panel">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+            <h5 class="mb-0">@d.Name</h5>
+            <div class="small text-muted">@d.IpAddress · @d.Role @(d.IsSimulated ? "· simulated" : "")</div>
+        </div>
+        <span class="badge @Fmt.StatusBadge(d.Status)">@d.Status</span>
+    </div>
+    <table class="table table-sm mb-2">
+        <tbody>
+            <tr><th>Uptime</th><td>@Fmt.Uptime(d.Uptime)</td></tr>
+            <tr><th>Response time</th><td>@(d.ResponseTimeMs is { } rt ? $"{rt:0} ms" : "-")</td></tr>
+            <tr><th>Last polled</th><td>@Fmt.Ago(d.LastPolled)</td></tr>
+            <tr><th>Interfaces</th><td>@active.Count up / @d.Interfaces.Count total</td></tr>
+            <tr><th>Links</th><td>@links.Count (@links.Count(l => l.Health is HealthLevel.Critical or HealthLevel.Warning or HealthLevel.Down) unhealthy)</td></tr>
+            <tr><th>Total in / out</th><td>@Fmt.Bps(totalIn) / @Fmt.Bps(totalOut)</td></tr>
+            @if (!string.IsNullOrEmpty(d.LastError))
+            {
+                <tr><th>Last error</th><td class="text-danger">@d.LastError</td></tr>
+            }
+        </tbody>
+    </table>
+    @if (Compact)
+    {
+        <div class="small fw-semibold">Links</div>
+        <ul class="list-unstyled small mb-2">
+            @foreach (var l in links.OrderByDescending(l => l.UtilPercent))
+            {
+                var peer = l.Link.DeviceAId == d.Id ? l.BName : l.AName;
+                var port = l.Link.DeviceAId == d.Id ? l.APort : l.BPort;
+                <li>
+                    <span class="legend-swatch" style="background:@Fmt.HealthColor(l.Health)"></span>
+                    @port → @peer <span class="text-muted">@Fmt.Pct(l.UtilPercent)</span>
+                </li>
+            }
+        </ul>
+        <a class="btn btn-sm btn-outline-primary" href="devices/@d.Id">Full device details</a>
+    }
+</div>
+
+@code {
+    [Inject] NetworkStore Store { get; set; } = default!;
+    [Parameter, EditorRequired] public Device Device { get; set; } = default!;
+    [Parameter] public bool Compact { get; set; }
+}

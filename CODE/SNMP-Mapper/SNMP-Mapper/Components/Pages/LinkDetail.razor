@@ -1,0 +1,73 @@
+@page "/links/{Id:guid}"
+@inherits LiveComponentBase
+@inject NavigationManager Nav
+
+<PageTitle>Link details - SNMP-Mapper</PageTitle>
+
+@if (view is null)
+{
+    <div class="alert alert-warning">Link not found. <a href="links">Back to links</a></div>
+    return;
+}
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <a href="links" class="btn btn-sm btn-outline-secondary">← Links</a>
+    <h1 class="h3 mb-0">Link details</h1>
+    <div class="ms-auto d-flex gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="map?select=@view.Link.Id">Show on map</a>
+        <button class="btn btn-sm btn-outline-danger" @onclick="Delete">Delete link</button>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body"><LinkStatsPanel View="view" /></div></div>
+    </div>
+    <div class="col-lg-4">
+        @foreach (var (dev, iface, label) in new[] { (view.A, view.IfA, "Endpoint A"), (view.B, view.IfB, "Endpoint B") })
+        {
+            <div class="card mb-3">
+                <div class="card-header">@label</div>
+                <div class="card-body small">
+                    @if (dev is not null)
+                    {
+                        <div><b>Device:</b> <a href="devices/@dev.Id">@dev.Name</a> (@dev.IpAddress) <span class="badge @Fmt.StatusBadge(dev.Status)">@dev.Status</span></div>
+                    }
+                    @if (iface is not null)
+                    {
+                        <div><b>Interface:</b> @iface.DisplayName (ifIndex @iface.IfIndex)</div>
+                        <div><b>Description:</b> @iface.Description</div>
+                        <div><b>Alias:</b> @iface.Alias</div>
+                        <div><b>MAC:</b> @iface.MacAddress</div>
+                        <div><b>Admin / Oper:</b> @(iface.AdminUp ? "up" : "down") / @(iface.OperUp ? "up" : "down")</div>
+                        <div><b>Speed:</b> @Fmt.Speed(iface.SpeedBps)</div>
+                        <div><b>In:</b> @Fmt.Bps(iface.InBps) (@Fmt.Pct(iface.InUtil))</div>
+                        <div><b>Out:</b> @Fmt.Bps(iface.OutBps) (@Fmt.Pct(iface.OutUtil))</div>
+                        <div><b>In octets:</b> @iface.InOctets.ToString("N0")</div>
+                        <div><b>Out octets:</b> @iface.OutOctets.ToString("N0")</div>
+                        <div><b>In / out errors:</b> @iface.InErrors.ToString("N0") / @iface.OutErrors.ToString("N0")</div>
+                        <div><b>In / out discards:</b> @iface.InDiscards.ToString("N0") / @iface.OutDiscards.ToString("N0")</div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">Interface unknown - utilization is derived from the other end.</div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    LinkView? view;
+
+    protected override void OnParametersSet() => view = Store.GetLinkView(Id);
+    protected override void OnDataChanged() => view = Store.GetLinkView(Id);
+
+    void Delete()
+    {
+        Store.RemoveLink(Id);
+        Nav.NavigateTo("links");
+    }
+}

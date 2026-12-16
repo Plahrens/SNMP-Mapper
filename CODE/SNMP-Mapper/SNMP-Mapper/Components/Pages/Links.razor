@@ -1,0 +1,128 @@
+@page "/links"
+@inherits LiveComponentBase
+
+<PageTitle>Links - SNMP-Mapper</PageTitle>
+
+<h1 class="h3 mb-3">Links</h1>
+
+<div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+    <div class="btn-group btn-group-sm">
+        @foreach (var f in new[] { "All", "Unhealthy", "Critical", "Warning", "Down", "Normal" })
+        {
+            <button class="btn @(healthFilter == f ? "btn-primary" : "btn-outline-primary")" @onclick="() => healthFilter = f">@f</button>
+        }
+    </div>
+    <input class="form-control form-control-sm" style="max-width:260px" placeholder="Filter by device or port…" @bind="filter" @bind:event="oninput" />
+    <button class="btn btn-sm btn-outline-secondary ms-auto" @onclick="() => showAdd = !showAdd">@(showAdd ? "Hide" : "Add link manually")</button>
+</div>
+
+@if (showAdd)
+{
+    var devs = Store.Devices.OrderBy(d => d.Name).ToList();
+    var da = Store.GetDevice(addA);
+    var db = Store.GetDevice(addB);
+    <div class="card mb-3">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-md-3"><label class="form-label small">Device A</label>
+                <select class="form-select form-select-sm" @bind="addA"><option value="@Guid.Empty">-- select --</option>@foreach (var d in devs) { <option value="@d.Id">@d.Name</option> }</select></div>
+            <div class="col-md-2"><label class="form-label small">Interface A</label>
+                <select class="form-select form-select-sm" @bind="addIfA"><option value="0">(unknown)</option>@foreach (var i in da?.Interfaces ?? []) { <option value="@i.IfIndex">@i.DisplayName</option> }</select></div>
+            <div class="col-md-3"><label class="form-label small">Device B</label>
+                <select class="form-select form-select-sm" @bind="addB"><option value="@Guid.Empty">-- select --</option>@foreach (var d in devs) { <option value="@d.Id">@d.Name</option> }</select></div>
+            <div class="col-md-2"><label class="form-label small">Interface B</label>
+                <select class="form-select form-select-sm" @bind="addIfB"><option value="0">(unknown)</option>@foreach (var i in db?.Interfaces ?? []) { <option value="@i.IfIndex">@i.DisplayName</option> }</select></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" @onclick="AddLink">Add link</button></div>
+            @if (addMessage is not null) { <div class="small text-muted">@addMessage</div> }
+        </div>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="@(selected is null ? "col-12" : "col-lg-8")">
+        <table class="table table-sm table-hover clickable align-middle">
+            <thead>
+                <tr><th></th><th>Device A</th><th>Port A</th><th>Device B</th><th>Port B</th><th>State</th><th>Speed</th><th>A→B</th><th>B→A</th><th style="min-width:130px">Utilization</th><th>Err/s</th><th>Source</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Filtered())
+                {
+                    <tr class="@(selected?.Link.Id == l.Link.Id ? "table-active" : "")" @onclick="() => selected = l">
+                        <td><span class="health-stripe" style="background:@Fmt.HealthColor(l.Health)" title="@l.Health"></span></td>
+                        <td>@l.AName</td>
+                        <td class="small">@l.APort</td>
+                        <td>@l.BName</td>
+                        <td class="small">@l.BPort</td>
+                        <td><span class="badge @Fmt.HealthBadge(l.State == LinkState.Up ? HealthLevel.Normal : l.State == LinkState.Down ? HealthLevel.Down : HealthLevel.Unknown)">@l.State</span></td>
+                        <td>@Fmt.Speed(l.SpeedBps)</td>
+                        <td class="small">@Fmt.Bps(l.AtoBbps)</td>
+                        <td class="small">@Fmt.Bps(l.BtoAbps)</td>
+                        <td><UtilBar Percent="l.UtilPercent" Health="l.Health" /></td>
+                        <td>@l.ErrorRate.ToString("0.##")</td>
+                        <td class="small">@l.Link.Source</td>
+                        <td class="text-nowrap" @onclick:stopPropagation>
+                            <a class="btn btn-sm btn-outline-secondary" href="links/@l.Link.Id" title="Details">⋯</a>
+                            <button class="btn btn-sm btn-outline-danger" title="Remove" @onclick="() => Remove(l)">✕</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (selected is not null)
+    {
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top:1rem">
+                <div class="card-body">
+                    <button type="button" class="btn-close float-end" @onclick="() => selected = null"></button>
+                    <LinkStatsPanel View="selected" Compact="true" />
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    string healthFilter = "All", filter = "";
+    bool showAdd;
+    Guid addA, addB;
+    int addIfA, addIfB;
+    string? addMessage;
+    LinkView? selected;
+
+    protected override void OnDataChanged()
+    {
+        if (selected is not null) selected = Store.GetLinkView(selected.Link.Id);
+    }
+
+    IEnumerable<LinkView> Filtered() => Store.GetLinkViews()
+        .Where(l => healthFilter switch
+        {
+            "Unhealthy" => l.Health is HealthLevel.Warning or HealthLevel.Critical or HealthLevel.Down,
+            "Critical" => l.Health == HealthLevel.Critical,
+            "Warning" => l.Health == HealthLevel.Warning,
+            "Down" => l.Health == HealthLevel.Down,
+            "Normal" => l.Health == HealthLevel.Normal,
+            _ => true
+        })
+        .Where(l => string.IsNullOrWhiteSpace(filter)
+            || $"{l.AName} {l.APort} {l.BName} {l.BPort}".Contains(filter, StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(l => l.UtilPercent);
+
+    void AddLink()
+    {
+        if (addA == Guid.Empty || addB == Guid.Empty || addA == addB) { addMessage = "Select two different devices."; return; }
+        var ok = Store.AddLink(new Link
+        {
+            DeviceAId = addA, IfIndexA = addIfA == 0 ? null : addIfA,
+            DeviceBId = addB, IfIndexB = addIfB == 0 ? null : addIfB,
+            Source = "Manual"
+        });
+        addMessage = ok ? "Link added." : "A link between those endpoints already exists.";
+    }
+
+    void Remove(LinkView l)
+    {
+        if (selected?.Link.Id == l.Link.Id) selected = null;
+        Store.RemoveLink(l.Link.Id);
+    }
+}
