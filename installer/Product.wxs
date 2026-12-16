@@ -30,7 +30,7 @@
 	</DirectoryRef>
 
 	<DirectoryRef Id="APPDATAFOLDER">
-	  Id="AppDataDir" Guid="3F7A2C64-9B1E-4D58-A0C3-7E5B9D2F1A86" Permanent
+	  <Component Id="AppDataDir" Guid="3F7A2C64-9B1E-4D58-A0C3-7E5B9D2F1A86" Permanent="yes">
 		<CreateFolder />
 	  </Component>
 	</DirectoryRef>
