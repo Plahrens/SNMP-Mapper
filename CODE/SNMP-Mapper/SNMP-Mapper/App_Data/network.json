@@ -106,7 +106,7 @@
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T05:27:49.4723799Z",
-          "LastSeenUtc": "2026-12-16T06:23:16.7162526Z",
+          "LastSeenUtc": "2026-12-16T06:31:27.4533157Z",
           "IsPrometheusExporter": false,
           "Description": null,
           "PollEnabled": true,
@@ -301,7 +301,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet1",
-          "MaxUtil": 0.002404856028058448
+          "MaxUtil": 0.0021958918146577455
         },
         {
           "IfIndex": 2,
@@ -313,7 +313,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet2",
-          "MaxUtil": 0.0017479687526069782
+          "MaxUtil": 0.0015009452971888586
         },
         {
           "IfIndex": 3,
@@ -349,7 +349,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet5",
-          "MaxUtil": 0.0017501538467851868
+          "MaxUtil": 0.0015053810129975005
         },
         {
           "IfIndex": 6,
@@ -361,7 +361,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet6",
-          "MaxUtil": 0.00175241888343333
+          "MaxUtil": 0.0015008124913263247
         },
         {
           "IfIndex": 7,
@@ -529,7 +529,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet20",
-          "MaxUtil": 0.010293845436090887
+          "MaxUtil": 0.009013162033780081
         },
         {
           "IfIndex": 21,
@@ -553,7 +553,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet22",
-          "MaxUtil": 0.010437022399743508
+          "MaxUtil": 0.009360369680789456
         },
         {
           "IfIndex": 23,
@@ -565,7 +565,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet23",
-          "MaxUtil": 0.010644153339343697
+          "MaxUtil": 0.009581996104186504
         },
         {
           "IfIndex": 24,
