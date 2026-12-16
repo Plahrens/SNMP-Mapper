@@ -47,6 +47,7 @@ public class InterrogationService(NetworkStore store, PrometheusService prom, IL
                 else if (!svc.UserDefined) svc.Name = GuessName(port, banner);
                 svc.LastSeenUtc = now;
                 if (banner is not null) svc.Banner = banner;
+                if (svc.IsPostgres) svc.Postgres ??= new PostgresSettings();
             }
 
             foreach (var svc in device.Services.Where(s => open.Any(o => o.Port == s.Port) && ServiceCatalog.MaybePrometheus(s.Port)))

@@ -48,17 +48,6 @@
                     <select class="form-select form-select-sm" @bind="device.Role">
                         @foreach (var r in new[] { "Unknown", "Router", "Switch", "Firewall", "Server", "AccessPoint" }) { <option>@r</option> }
                     </select></div>
-                @if (!device.IsSimulated)
-                {
-                    <div class="form-check form-switch mb-2"><input id="snmpOn" class="form-check-input" type="checkbox" @bind="device.SnmpEnabled" /><label for="snmpOn" class="form-check-label small">Poll via SNMP</label></div>
-                }
-                @if (!device.IsSimulated && device.SnmpEnabled)
-                {
-                    <div class="mb-2"><label class="form-label small">Community</label><input class="form-control form-control-sm" @bind="device.Community" /></div>
-                    <div class="mb-2"><label class="form-label small">Version</label>
-                        <select class="form-select form-select-sm" @bind="device.SnmpVersion"><option value="2c">v2c</option><option value="1">v1</option></select></div>
-                    <div class="mb-2"><label class="form-label small">Port</label><input type="number" class="form-control form-control-sm" @bind="device.Port" /></div>
-                }
                 <button class="btn btn-sm btn-primary" @onclick="Save">Save</button>
                 <button class="btn btn-sm btn-outline-danger" @onclick="Delete">Delete device</button>
             </div>
@@ -96,7 +85,7 @@
                                     <td><input type="checkbox" class="form-check-input" @bind="device.PingMonitor.PollEnabled" @bind:after="Save" /></td>
                                     <td>@StateBadge(device.PingMonitor.PollEnabled, device.PingStats)</td>
                                     <td>icmp</td>
-                                    <td>Ping</td>
+                                    <td><a href="devices/@device.Id/services/ping">Ping</a></td>
                                     <td><input type="number" min="5" class="form-control form-control-sm" style="width:80px" @bind="device.PingMonitor.IntervalSeconds" @bind:after="Save" /></td>
                                     @StatCells(device.PingStats)
                                     <td></td>
@@ -108,7 +97,7 @@
                                     <td><input type="checkbox" class="form-check-input" @bind="device.SnmpMonitor.PollEnabled" @bind:after="Save" /></td>
                                     <td>@StateBadge(device.SnmpMonitor.PollEnabled, device.SnmpStats)</td>
                                     <td>@device.Port/udp</td>
-                                    <td>SNMP</td>
+                                    <td><a href="devices/@device.Id/services/snmp">SNMP</a></td>
                                     <td><input type="number" min="5" class="form-control form-control-sm" style="width:80px" @bind="device.SnmpMonitor.IntervalSeconds" @bind:after="Save" /></td>
                                     @StatCells(device.SnmpStats)
                                     <td></td>
@@ -119,7 +108,7 @@
                                 <tr>
                                     <td><input type="checkbox" class="form-check-input" @bind="s.PollEnabled" @bind:after="Save" /></td>
                                     <td>@StateBadge(s.PollEnabled, s.Stats)</td>
-                                    <td>@s.Port/tcp</td>
+                                    <td><a href="devices/@device.Id/services/tcp-@s.Port">@s.Port/tcp</a></td>
                                     <td style="min-width:200px">
                                         <div class="d-flex align-items-center gap-1">
                                             <input class="form-control form-control-sm" list="svcNames" value="@s.Name" @onchange="e => RenameService(s, e.Value?.ToString())" />
@@ -145,11 +134,14 @@
                 <div class="card-footer d-flex gap-2 align-items-center">
                     <input type="number" min="1" max="65535" class="form-control form-control-sm" style="width:100px" placeholder="Port" @bind="newPort" />
                     <input class="form-control form-control-sm" style="width:220px" list="svcNames" placeholder="Service (auto)" @bind="newName" />
-                    <button class="btn btn-sm btn-outline-secondary" @onclick="AddService">Add service</button>
-                    @if (!ShowProm)
-                    {
-                        <button class="btn btn-sm btn-link ms-auto" @onclick="() => addProm = true">+ Prometheus endpoint</button>
-                    }
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="AddService">Add TCP service</button>
+                    <select class="form-select form-select-sm ms-auto" style="width:auto" @onchange="AddTyped">
+                        <option value="">+ Add monitor…</option>
+                        @if (!device.HasPing || !device.PingMonitor.PollEnabled) { <option value="ping">Ping</option> }
+                        @if (!device.SnmpEnabled) { <option value="snmp">SNMP</option> }
+                        @if (!ShowProm) { <option value="prom">Prometheus</option> }
+                        <option value="pg">PostgreSQL (5432)</option>
+                    </select>
                 </div>
             </div>
 
@@ -157,7 +149,7 @@
             {
             <div class="card mb-3">
                 <div class="card-header d-flex align-items-center gap-2">
-                    Prometheus exporter
+                    <a href="devices/@device.Id/services/prom">Prometheus exporter</a>
                     @if (device.Metrics is { } mm) { <span class="badge bg-secondary">@mm.ExporterType</span> }
                 </div>
                 <div class="card-body">
@@ -398,6 +390,45 @@
         device.Services = device.Services.OrderBy(s => s.Port).ToList();
         newPort = null; newName = null;
         Store.Save();
+    }
+
+    void AddTyped(ChangeEventArgs e)
+    {
+        if (device is null) return;
+        var key = e.Value?.ToString();
+        switch (key)
+        {
+            case "ping":
+                if (!device.DetectedBy.Any(m => m.Protocol == DetectionProtocol.Ping))
+                    device.DetectedBy.Add(new DetectionMethod { Protocol = DetectionProtocol.Ping });
+                device.PingMonitor.PollEnabled = true;
+                break;
+            case "snmp":
+                device.SnmpEnabled = true;
+                device.SnmpMonitor.PollEnabled = true;
+                device.SnmpMonitor.FeedHealth = true;
+                break;
+            case "prom":
+                device.Prometheus.Enabled = true;
+                if (string.IsNullOrWhiteSpace(device.Prometheus.Url)) device.Prometheus.Url = $"http://{device.IpAddress}:9100/metrics";
+                device.Prometheus.FeedHealth = !device.SnmpMonitor.FeedHealth || !device.SnmpEnabled;
+                break;
+            case "pg":
+                var svc = device.Services.FirstOrDefault(s => s.Port == 5432);
+                if (svc is null)
+                {
+                    svc = new DeviceService { Port = 5432, Name = "PostgreSQL", PollEnabled = true };
+                    device.Services.Add(svc);
+                    device.Services = device.Services.OrderBy(s => s.Port).ToList();
+                }
+                svc.Postgres ??= new PostgresSettings();
+                key = "tcp-5432";
+                break;
+            default: return;
+        }
+        Store.Save();
+        Store.NotifyChanged();
+        Nav.NavigateTo($"devices/{device.Id}/services/{key}");
     }
 
     async Task DetectAsync()

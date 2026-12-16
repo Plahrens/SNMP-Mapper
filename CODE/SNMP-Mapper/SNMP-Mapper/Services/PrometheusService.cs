@@ -105,6 +105,10 @@ public class PrometheusService
                 case "windows_net_bytes_received_total": rx += value; haveNet = true; break;
                 case "windows_net_bytes_sent_total": tx += value; break;
 
+                // temperature
+                case "node_hwmon_temp_celsius" or "node_thermal_zone_temp" or "windows_thermalzone_temperature_celsius":
+                    if (value is > -50 and < 200) s.TemperatureC = Math.Max(s.TemperatureC ?? double.MinValue, value); break;
+
                 // generic process metrics (any client library)
                 case "process_start_time_seconds" when bootTime is null && s.ExporterType == "unknown": s.ExporterType = "application"; break;
             }

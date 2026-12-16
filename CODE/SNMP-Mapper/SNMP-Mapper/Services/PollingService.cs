@@ -5,7 +5,7 @@ namespace SNMP_Mapper.Services;
 
 /// <summary>Periodically polls interface counters on all devices and refreshes neighbor tables.</summary>
 public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService topology, SimulationService sim,
-    ReachabilityService reach, PrometheusService prom, ILogger<PollingService> log) : BackgroundService
+    ReachabilityService reach, PrometheusService prom, PostgresService pg, ILogger<PollingService> log) : BackgroundService
 {
     private readonly HashSet<Guid> _scraping = [];
 
@@ -152,7 +152,9 @@ public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService
             var wasUp = s.Stats.IsUp;
             s.Stats.Record(error is null, sw.Elapsed.TotalMilliseconds, error, store.Settings.HistoryLength);
             if (error is null) s.LastSeenUtc = DateTime.UtcNow;
-            if (wasUp != s.Stats.IsUp) store.NotifyChanged();
+            if (error is null && s.Postgres is { CollectMetrics: true } ps)
+                s.PostgresMetrics = await pg.CollectAsync(d.IpAddress, s.Port, ps, ct);
+            store.NotifyChanged();
         }
         catch (Exception ex) { log.LogDebug(ex, "Service check {Ip}:{Port} failed", d.IpAddress, s.Port); }
         finally { s.Stats.InFlight = false; }
@@ -187,6 +189,8 @@ public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService
                     x.InErrors ?? 0, x.OutErrors ?? 0, x.InDiscards ?? 0, x.OutDiscards ?? 0, hc, now, store.Settings.HistoryLength);
             }
             d.Interfaces = list;
+            if (d.SnmpMonitor.FeedHealth)
+                d.SnmpHealth = await snmp.ReadHostHealthAsync(d);
             d.Status = DeviceStatus.Up;
             d.LastError = null;
             d.PollFailures = 0;

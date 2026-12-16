@@ -1,0 +1,13 @@
+@if (Health is { } h)
+{
+    <div class="row row-cols-2 row-cols-md-4 g-2 small">
+        <div><b>CPU:</b> @(h.CpuPercent is { } c ? Fmt.Pct(c) : "-")</div>
+        <div><b>Memory:</b> @(h.MemPercent is { } mp ? $"{Fmt.Bytes(h.MemUsedBytes)} / {Fmt.Bytes(h.MemTotalBytes)} ({mp:0}%)" : "-")</div>
+        <div><b>Disk:</b> @(h.DiskPercent is { } dp ? $"{Fmt.Bytes(h.DiskUsedBytes)} / {Fmt.Bytes(h.DiskTotalBytes)} ({dp:0}%)" : "-")</div>
+        <div><b>Temperature:</b> @(h.TemperatureC is { } t ? $"{t:0.#} °C" : "-")</div>
+    </div>
+}
+
+@code {
+    [Parameter] public DeviceHealth? Health { get; set; }
+}

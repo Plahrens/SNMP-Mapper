@@ -160,6 +160,40 @@ public class SnmpClient(NetworkStore store, ILogger<SnmpClient> log)
         }
     }
 
+    /// <summary>Reads CPU, memory and disk usage via HOST-RESOURCES-MIB. Returns null when unsupported.</summary>
+    public async Task<DeviceHealth?> ReadHostHealthAsync(Device d)
+    {
+        try
+        {
+            var c = d.Credentials;
+            var cpu = await WalkColumnAsync(d.IpAddress, c, "1.3.6.1.2.1.25.3.3.1.2");
+            var types = await WalkColumnAsync(d.IpAddress, c, "1.3.6.1.2.1.25.2.3.1.2");
+            if (cpu.Count == 0 && types.Count == 0) return null;
+            var units = await WalkColumnAsync(d.IpAddress, c, "1.3.6.1.2.1.25.2.3.1.4");
+            var sizes = await WalkColumnAsync(d.IpAddress, c, "1.3.6.1.2.1.25.2.3.1.5");
+            var used = await WalkColumnAsync(d.IpAddress, c, "1.3.6.1.2.1.25.2.3.1.6");
+            var h = new DeviceHealth { Source = "SNMP" };
+            if (cpu.Count > 0) h.CpuPercent = cpu.Values.Average(v => (double)ToULong(v));
+            double memT = 0, memU = 0, diskT = 0, diskU = 0;
+            foreach (var (idx, t) in types)
+            {
+                if (!units.TryGetValue(idx, out var u) || !sizes.TryGetValue(idx, out var sz) || !used.TryGetValue(idx, out var us)) continue;
+                double unit = ToULong(u), total = ToULong(sz) * unit, inUse = ToULong(us) * unit;
+                var type = Text(t);
+                if (type.EndsWith(".25.2.1.2")) { memT += total; memU += inUse; }       // hrStorageRam
+                else if (type.EndsWith(".25.2.1.4")) { diskT += total; diskU += inUse; } // hrStorageFixedDisk
+            }
+            if (memT > 0) { h.MemTotalBytes = memT; h.MemUsedBytes = memU; }
+            if (diskT > 0) { h.DiskTotalBytes = diskT; h.DiskUsedBytes = diskU; }
+            return h;
+        }
+        catch (Exception ex)
+        {
+            log.LogDebug("Host resources read from {Ip} failed: {Msg}", d.IpAddress, ex.Message);
+            return null;
+        }
+    }
+
     public async Task<string?> GetLldpChassisIdAsync(Device d)
     {
         try

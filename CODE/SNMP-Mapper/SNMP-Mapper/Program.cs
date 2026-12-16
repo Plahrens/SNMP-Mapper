@@ -21,6 +21,7 @@ builder.Services.AddSingleton<NetworkStore>();
 builder.Services.AddSingleton<SnmpClient>();
 builder.Services.AddSingleton<ReachabilityService>();
 builder.Services.AddSingleton<PrometheusService>();
+builder.Services.AddSingleton<PostgresService>();
 builder.Services.AddSingleton<InterrogationService>();
 builder.Services.AddSingleton<TopologyService>();
 builder.Services.AddSingleton<DiscoveryService>();

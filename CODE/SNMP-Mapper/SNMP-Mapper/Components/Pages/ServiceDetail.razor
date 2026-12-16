@@ -1,0 +1,306 @@
+@page "/devices/{Id:guid}/services/{Key}"
+@inherits LiveComponentBase
+@inject PollingService Poller
+@inject NavigationManager Nav
+
+<PageTitle>@Title - SNMP-Mapper</PageTitle>
+
+@if (device is null || (kind == Kind.Tcp && svc is null))
+{
+    <div class="alert alert-warning">Service not found. <a href="devices">Back to devices</a></div>
+    return;
+}
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <a href="devices/@device.Id" class="btn btn-sm btn-outline-secondary">← @device.Name</a>
+    <h1 class="h3 mb-0">@Title</h1>
+    <span class="badge @Badge">@(Poll ? (Stats.IsUp switch { true => "Up", false => "Down", _ => "?" }) : "Off")</span>
+    <span class="text-muted small">@device.IpAddress</span>
+    <div class="ms-auto d-flex gap-2">
+        <button class="btn btn-sm btn-outline-primary" disabled="@Stats.InFlight" @onclick="CheckNowAsync">Check now</button>
+        @if (kind != Kind.Snmp || device.SnmpEnabled)
+        {
+            <button class="btn btn-sm btn-outline-danger" @onclick="Remove">Remove service</button>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Monitoring</div>
+            <div class="card-body">
+                <div class="form-check form-switch mb-2">
+                    <input id="poll" class="form-check-input" type="checkbox" checked="@Poll" @onchange="e => { SetPoll(e.Value is true); Save(); }" />
+                    <label for="poll" class="form-check-label small">Check periodically</label>
+                </div>
+                <div class="mb-2"><label class="form-label small">Interval (s)</label>
+                    <input type="number" min="5" class="form-control form-control-sm" value="@Interval" @onchange="e => { if (int.TryParse(e.Value?.ToString(), out var v)) { SetInterval(Math.Max(5, v)); Save(); } }" /></div>
+                <div class="mb-2"><label class="form-label small">Description</label>
+                    <input class="form-control form-control-sm" value="@Description" @onchange="e => { SetDescription(e.Value?.ToString()); Save(); }" /></div>
+                @if (svc is not null)
+                {
+                    <div class="mb-2"><label class="form-label small">Name</label>
+                        <input class="form-control form-control-sm" list="svcNames" value="@svc.Name" @onchange="e => Rename(e.Value?.ToString())" /></div>
+                    <datalist id="svcNames">@foreach (var n in ServiceCatalog.CommonNames) { <option value="@n"></option> }</datalist>
+                }
+                @if (kind is Kind.Snmp or Kind.Prom)
+                {
+                    <div class="form-check form-switch">
+                        <input id="feed" class="form-check-input" type="checkbox" checked="@FeedHealth" @onchange="e => { SetFeedHealth(e.Value is true); Save(); }" />
+                        <label for="feed" class="form-check-label small">Report health metrics (CPU, memory, disk, temperature) to device</label>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (kind == Kind.Snmp)
+        {
+            <div class="card mt-3">
+                <div class="card-header">SNMP settings</div>
+                <div class="card-body">
+                    <div class="mb-2"><label class="form-label small">Community</label><input class="form-control form-control-sm" @bind="device.Community" @bind:after="Save" /></div>
+                    <div class="mb-2"><label class="form-label small">Version</label>
+                        <select class="form-select form-select-sm" @bind="device.SnmpVersion" @bind:after="Save"><option value="2c">v2c</option><option value="1">v1</option></select></div>
+                    <div class="mb-2"><label class="form-label small">Port</label><input type="number" class="form-control form-control-sm" @bind="device.Port" @bind:after="Save" /></div>
+                </div>
+            </div>
+        }
+        else if (kind == Kind.Prom)
+        {
+            <div class="card mt-3">
+                <div class="card-header">Prometheus settings</div>
+                <div class="card-body">
+                    <div class="mb-2"><label class="form-label small">Metrics URL</label>
+                        <input class="form-control form-control-sm" placeholder="http://@device.IpAddress:9100/metrics" @bind="device.Prometheus.Url" @bind:after="Save" /></div>
+                </div>
+            </div>
+        }
+        else if (svc is not null && (svc.IsPostgres || svc.Postgres is not null))
+        {
+            var ps = svc.Postgres ??= new PostgresSettings();
+            <div class="card mt-3">
+                <div class="card-header">PostgreSQL settings</div>
+                <div class="card-body">
+                    <div class="mb-2"><label class="form-label small">Username</label><input class="form-control form-control-sm" @bind="ps.Username" @bind:after="Save" /></div>
+                    <div class="mb-2"><label class="form-label small">Password</label><input type="password" class="form-control form-control-sm" @bind="ps.Password" @bind:after="Save" /></div>
+                    <div class="mb-2"><label class="form-label small">Database</label><input class="form-control form-control-sm" @bind="ps.Database" @bind:after="Save" /></div>
+                    <div class="form-check mb-2"><input id="pgssl" class="form-check-input" type="checkbox" @bind="ps.UseSsl" @bind:after="Save" /><label for="pgssl" class="form-check-label small">Require SSL</label></div>
+                    <div class="form-check form-switch">
+                        <input id="pgm" class="form-check-input" type="checkbox" disabled="@string.IsNullOrWhiteSpace(ps.Username)" @bind="ps.CollectMetrics" @bind:after="Save" />
+                        <label for="pgm" class="form-check-label small">Query server for metrics</label>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Statistics</div>
+            <div class="card-body">
+                <div class="row row-cols-2 row-cols-md-4 g-2 small mb-2">
+                    <div><b>Queries:</b> @Stats.Queries</div>
+                    <div><b>Responses:</b> @Stats.Responses</div>
+                    <div><b>Failures:</b> @Stats.Failures</div>
+                    <div><b>Availability:</b> @(Stats.AvailabilityPercent is { } a ? $"{a:0.##}%" : "-")</div>
+                    <div><b>Last response:</b> @(Stats.LastRttMs is { } r ? $"{r:0.#} ms" : "-")</div>
+                    <div><b>Avg response:</b> @(Stats.AvgRttMs is { } avg ? $"{avg:0.#} ms" : "-")</div>
+                    <div><b>Last check:</b> @Fmt.Ago(Stats.LastCheck)</div>
+                    <div><b>Consecutive failures:</b> @Stats.ConsecutiveFailures</div>
+                </div>
+                @if (Stats.LastError is not null) { <div class="alert alert-danger py-1 small">@Stats.LastError</div> }
+                @if (Stats.History.Count > 0)
+                {
+                    <LineChart Title="Response time (ms)" Format="@(v => v.ToString("0") + " ms")"
+                               Series="@([new LineChart.ChartSeries("RTT", "#0d6efd", Stats.History.Where(h => h.RttMs is not null).Select(h => new LineChart.ChartPoint(h.Time, h.RttMs!.Value)).ToList())])" />
+                }
+            </div>
+        </div>
+
+        @if (kind == Kind.Snmp && device.SnmpHealth is { } sh)
+        {
+            <div class="card mt-3"><div class="card-header">Host resources (SNMP)</div><div class="card-body"><HealthGrid Health="sh" /></div></div>
+        }
+        @if (kind == Kind.Prom && device.Metrics is { } m)
+        {
+            <div class="card mt-3">
+                <div class="card-header">Exporter metrics <span class="badge bg-secondary">@m.ExporterType</span></div>
+                <div class="card-body">
+                    @if (m.Error is not null) { <div class="alert alert-danger py-1 small">@m.Error</div> }
+                    <div class="row row-cols-2 row-cols-md-4 g-2 small">
+                        <div><b>CPU:</b> @(m.CpuPercent is { } c ? Fmt.Pct(c) : "-")</div>
+                        <div><b>Memory:</b> @Fmt.Bytes(m.MemUsedBytes) / @Fmt.Bytes(m.MemTotalBytes)</div>
+                        <div><b>Disk:</b> @Fmt.Bytes(m.DiskUsedBytes) / @Fmt.Bytes(m.DiskTotalBytes)</div>
+                        <div><b>Temperature:</b> @(m.TemperatureC is { } t ? $"{t:0.#} °C" : "-")</div>
+                        <div><b>Load (1m):</b> @(m.Load1?.ToString("0.00") ?? "-")</div>
+                        <div><b>Uptime:</b> @(m.UptimeSeconds is { } u ? Fmt.Uptime(TimeSpan.FromSeconds(u)) : "-")</div>
+                        <div><b>Series:</b> @m.SeriesCount</div>
+                        <div><b>Scraped:</b> @Fmt.Ago(m.Scraped)</div>
+                    </div>
+                    <details class="mt-2">
+                        <summary class="small">Raw metrics (@m.Samples.Count shown)</summary>
+                        <input class="form-control form-control-sm my-1" placeholder="Filter" @bind="metricFilter" @bind:event="oninput" />
+                        <div style="max-height:300px;overflow:auto">
+                            <table class="table table-sm small mb-0">
+                                @foreach (var kv in m.Samples.Where(k => string.IsNullOrEmpty(metricFilter) || k.Key.Contains(metricFilter, StringComparison.OrdinalIgnoreCase)))
+                                {
+                                    <tr><td class="font-monospace">@kv.Key</td><td class="text-end">@kv.Value.ToString("G6")</td></tr>
+                                }
+                            </table>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        }
+        @if (svc?.PostgresMetrics is { } pm)
+        {
+            <div class="card mt-3">
+                <div class="card-header">PostgreSQL metrics <span class="small text-muted">· @Fmt.Ago(pm.Collected)</span></div>
+                <div class="card-body">
+                    @if (pm.Error is not null) { <div class="alert alert-danger py-1 small">@pm.Error</div> }
+                    else
+                    {
+                        <div class="small text-muted mb-2">@pm.Version</div>
+                        <div class="row row-cols-2 row-cols-md-4 g-2 small">
+                            <div><b>Health:</b> <span class="badge bg-success">@(pm.InRecovery ? "Replica" : "Primary")</span></div>
+                            <div><b>Uptime:</b> @Fmt.Uptime(pm.Uptime)</div>
+                            <div><b>Total size:</b> @Fmt.Bytes(pm.TotalSizeBytes)</div>
+                            <div><b>Shared buffers:</b> @Fmt.Bytes(pm.SharedBuffersBytes)</div>
+                            <div><b>Connections:</b> @pm.Connections / @pm.MaxConnections</div>
+                            <div><b>Active queries:</b> @pm.ActiveQueries</div>
+                            <div><b>Longest query:</b> @(pm.LongestQuerySeconds is { } lq ? $"{lq:0.#} s" : "-")</div>
+                            <div><b>Cache hit:</b> @(pm.CacheHitPercent is { } ch ? $"{ch:0.##}%" : "-")</div>
+                            <div><b>Commits:</b> @pm.Commits.ToString("N0")</div>
+                            <div><b>Rollbacks:</b> @pm.Rollbacks.ToString("N0")</div>
+                            <div><b>Deadlocks:</b> @pm.Deadlocks</div>
+                        </div>
+                        <table class="table table-sm small mt-2 mb-0">
+                            <thead><tr><th>Database</th><th>Size</th><th>Connections</th></tr></thead>
+                            <tbody>
+                                @foreach (var db in pm.Databases)
+                                {
+                                    <tr><td>@db.Name</td><td>@Fmt.Bytes(db.SizeBytes)</td><td>@db.Connections</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        }
+        @if (svc?.Banner is { Length: > 0 } banner)
+        {
+            <div class="card mt-3"><div class="card-body small"><b>Banner:</b> <code>@banner</code></div></div>
+        }
+    </div>
+</div>
+
+@code {
+    enum Kind { Ping, Snmp, Prom, Tcp }
+
+    [Parameter] public Guid Id { get; set; }
+    [Parameter] public string Key { get; set; } = "";
+
+    Device? device;
+    DeviceService? svc;
+    Kind kind;
+    string? metricFilter;
+
+    protected override void OnParametersSet() => Load();
+    protected override void OnDataChanged() => Load();
+
+    void Load()
+    {
+        device = Store.GetDevice(Id);
+        kind = Key switch { "ping" => Kind.Ping, "snmp" => Kind.Snmp, "prom" => Kind.Prom, _ => Kind.Tcp };
+        svc = kind == Kind.Tcp && int.TryParse(Key.Replace("tcp-", ""), out var p) ? device?.Services.FirstOrDefault(s => s.Port == p) : null;
+    }
+
+    string Title => kind switch { Kind.Ping => "Ping", Kind.Snmp => "SNMP", Kind.Prom => "Prometheus exporter", _ => $"{svc?.Name} ({svc?.Port}/tcp)" };
+    ServiceStats Stats => kind switch { Kind.Ping => device!.PingStats, Kind.Snmp => device!.SnmpStats, Kind.Prom => device!.PrometheusStats, _ => svc!.Stats };
+    string Badge => !Poll ? "bg-secondary" : Stats.IsUp switch { true => "bg-success", false => "bg-danger", _ => "bg-secondary" };
+
+    bool Poll => kind switch { Kind.Ping => device!.PingMonitor.PollEnabled, Kind.Snmp => device!.SnmpEnabled && device.SnmpMonitor.PollEnabled, Kind.Prom => device!.Prometheus.Enabled, _ => svc!.PollEnabled };
+    int Interval => kind switch { Kind.Ping => device!.PingMonitor.IntervalSeconds, Kind.Snmp => device!.SnmpMonitor.IntervalSeconds, Kind.Prom => device!.Prometheus.IntervalSeconds, _ => svc!.PollIntervalSeconds };
+    string? Description => kind switch { Kind.Ping => device!.PingMonitor.Description, Kind.Snmp => device!.SnmpMonitor.Description, Kind.Prom => device!.Prometheus.Description, _ => svc!.Description };
+    bool FeedHealth => kind == Kind.Snmp ? device!.SnmpMonitor.FeedHealth : device!.Prometheus.FeedHealth;
+
+    void SetPoll(bool v)
+    {
+        switch (kind)
+        {
+            case Kind.Ping: device!.PingMonitor.PollEnabled = v; break;
+            case Kind.Snmp: device!.SnmpMonitor.PollEnabled = v; if (v) device.SnmpEnabled = true; break;
+            case Kind.Prom: device!.Prometheus.Enabled = v; break;
+            default: svc!.PollEnabled = v; break;
+        }
+    }
+    void SetInterval(int v)
+    {
+        switch (kind)
+        {
+            case Kind.Ping: device!.PingMonitor.IntervalSeconds = v; break;
+            case Kind.Snmp: device!.SnmpMonitor.IntervalSeconds = v; break;
+            case Kind.Prom: device!.Prometheus.IntervalSeconds = v; break;
+            default: svc!.PollIntervalSeconds = v; break;
+        }
+    }
+    void SetDescription(string? v)
+    {
+        v = string.IsNullOrWhiteSpace(v) ? null : v.Trim();
+        switch (kind)
+        {
+            case Kind.Ping: device!.PingMonitor.Description = v; break;
+            case Kind.Snmp: device!.SnmpMonitor.Description = v; break;
+            case Kind.Prom: device!.Prometheus.Description = v; break;
+            default: svc!.Description = v; break;
+        }
+    }
+    void SetFeedHealth(bool v)
+    {
+        if (kind == Kind.Snmp) { device!.SnmpMonitor.FeedHealth = v; if (!v) device.SnmpHealth = null; }
+        else device!.Prometheus.FeedHealth = v;
+    }
+
+    void Rename(string? name)
+    {
+        name = name?.Trim();
+        if (svc is null || string.IsNullOrEmpty(name)) return;
+        svc.Name = name;
+        svc.UserDefined = name != ServiceCatalog.Guess(svc.Port);
+        Save();
+    }
+
+    void Save()
+    {
+        Store.Save();
+        Store.NotifyChanged();
+    }
+
+    async Task CheckNowAsync()
+    {
+        switch (kind)
+        {
+            case Kind.Ping: await Poller.PingAsync(device!); break;
+            case Kind.Snmp: await Poller.PollDeviceAsync(device!); break;
+            case Kind.Prom: await Poller.ScrapeAsync(device!); break;
+            default: await Poller.CheckServiceAsync(device!, svc!); break;
+        }
+    }
+
+    void Remove()
+    {
+        switch (kind)
+        {
+            case Kind.Ping:
+                device!.PingMonitor.PollEnabled = false;
+                device.DetectedBy = device.DetectedBy.Where(m => m.Protocol != DetectionProtocol.Ping).ToList();
+                break;
+            case Kind.Snmp: device!.SnmpEnabled = false; device.SnmpHealth = null; break;
+            case Kind.Prom: device!.Prometheus.Enabled = false; device.Prometheus.Url = ""; device.Metrics = null; break;
+            default: device!.Services.Remove(svc!); break;
+        }
+        Save();
+        Nav.NavigateTo($"devices/{Id}");
+    }
+}

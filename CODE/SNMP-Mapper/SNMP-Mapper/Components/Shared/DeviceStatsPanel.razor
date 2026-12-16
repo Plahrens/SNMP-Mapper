@@ -20,6 +20,13 @@
             <tr><th>Interfaces</th><td>@active.Count up / @d.Interfaces.Count total</td></tr>
             <tr><th>Links</th><td>@links.Count (@links.Count(l => l.Health is HealthLevel.Critical or HealthLevel.Warning or HealthLevel.Down) unhealthy)</td></tr>
             <tr><th>Total in / out</th><td>@Fmt.Bps(totalIn) / @Fmt.Bps(totalOut)</td></tr>
+            @if (d.Health is { } h)
+            {
+                @if (h.CpuPercent is { } cpu) { <tr><th>CPU</th><td>@Fmt.Pct(cpu) <span class="text-muted small">(@h.Source)</span></td></tr> }
+                @if (h.MemPercent is { } mp) { <tr><th>Memory</th><td>@Fmt.Bytes(h.MemUsedBytes) / @Fmt.Bytes(h.MemTotalBytes) (@mp.ToString("0")%)</td></tr> }
+                @if (h.DiskPercent is { } dp) { <tr><th>Disk</th><td>@Fmt.Bytes(h.DiskUsedBytes) / @Fmt.Bytes(h.DiskTotalBytes) (@dp.ToString("0")%)</td></tr> }
+                @if (h.TemperatureC is { } t) { <tr><th>Temperature</th><td>@t.ToString("0.#") °C</td></tr> }
+            }
             @if (!string.IsNullOrEmpty(d.LastError))
             {
                 <tr><th>Last error</th><td class="text-danger">@d.LastError</td></tr>
