@@ -12,7 +12,12 @@ public class DeviceService
     public DateTime LastSeenUtc { get; set; } = DateTime.UtcNow;
     public bool IsPrometheusExporter { get; set; }
     /// <summary>True when this port hosts another SNMP-Mapper instance whose data can be browsed.</summary>
-    public bool IsMapperApi { get; set; }
+    public bool IsMapperApi
+    {
+        get => _isMapperApi || string.Equals(Name, MapperInfo.ProductName, StringComparison.OrdinalIgnoreCase);
+        set => _isMapperApi = value;
+    }
+    private bool _isMapperApi;
     /// <summary>Instance name reported by the remote SNMP-Mapper.</summary>
     public string? MapperInstanceName { get; set; }
     public string? Description { get; set; }
@@ -188,7 +193,7 @@ public static class ServiceCatalog
         [2379] = "etcd", [3000] = "Grafana", [3128] = "Squid", [3268] = "LDAP-GC", [3306] = "MySQL",
         [3389] = "RDP", [4369] = "EPMD", [5000] = "UPnP/Flask", [5060] = "SIP", [5432] = "PostgreSQL",
         [5672] = "AMQP", [5900] = "VNC", [5985] = "WinRM", [5986] = "WinRM-HTTPS", [6379] = "Redis",
-        [6443] = "Kubernetes-API", [8000] = "HTTP-Alt", [8006] = "Proxmox", [8080] = "HTTP-Proxy",
+        [6443] = "Kubernetes-API", [8000] = "HTTP-Alt", [8006] = "Proxmox", [8011] = MapperInfo.ProductName, [8080] = "HTTP-Proxy",
         [8081] = "HTTP-Alt", [8086] = "InfluxDB", [8123] = "Home Assistant", [8443] = "HTTPS-Alt",
         [8883] = "MQTTS", [9000] = "HTTP-Alt", [9090] = "Prometheus", [9091] = "Pushgateway",
         [9093] = "Alertmanager", [9100] = "Prometheus node_exporter", [9182] = "Prometheus windows_exporter",

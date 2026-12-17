@@ -147,6 +147,7 @@
                         @if (!device.SnmpEnabled) { <option value="snmp">SNMP</option> }
                         @if (!ShowProm) { <option value="prom">Prometheus</option> }
                         <option value="pg">PostgreSQL (5432)</option>
+                        @if (!device.IsMapperPeer) { <option value="mapper">SNMP-Mapper (8011)</option> }
                     </select>
                 </div>
             </div>
@@ -438,6 +439,19 @@
                 }
                 svc.Postgres ??= new PostgresSettings();
                 key = "tcp-5432";
+                break;
+            case "mapper":
+                var ms = device.Services.FirstOrDefault(s => s.Port == 8011);
+                if (ms is null)
+                {
+                    ms = new DeviceService { Port = 8011, PollEnabled = true };
+                    device.Services.Add(ms);
+                    device.Services = device.Services.OrderBy(s => s.Port).ToList();
+                }
+                ms.Name = MapperInfo.ProductName;
+                ms.UserDefined = true;
+                ms.IsMapperApi = true;
+                key = "tcp-8011";
                 break;
             default: return;
         }

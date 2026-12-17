@@ -297,7 +297,7 @@ public class DetectionMethod
     };
 }
 
-public enum ServiceProbeType { Tcp, Http, Https, Ssh, Telnet, Ftp, Smtp, Rdp, Dns, Ldap, Smb, Vnc, Mysql, Postgres, Mssql, Mqtt, Prometheus }
+public enum ServiceProbeType { Tcp, Http, Https, Ssh, Telnet, Ftp, Smtp, Rdp, Dns, Ldap, Smb, Vnc, Mysql, Postgres, Mssql, Mqtt, Prometheus, SnmpMapper }
 
 public class ServiceProbe
 {
@@ -319,7 +319,7 @@ public class ServiceProbe
         ServiceProbeType.Rdp => 3389, ServiceProbeType.Dns => 53, ServiceProbeType.Ldap => 389,
         ServiceProbeType.Smb => 445, ServiceProbeType.Vnc => 5900, ServiceProbeType.Mysql => 3306,
         ServiceProbeType.Postgres => 5432, ServiceProbeType.Mssql => 1433, ServiceProbeType.Mqtt => 1883,
-        ServiceProbeType.Prometheus => 9100, _ => 0
+        ServiceProbeType.Prometheus => 9100, ServiceProbeType.SnmpMapper => 8011, _ => 0
     };
 }
 
@@ -338,10 +338,6 @@ public class ProtocolSettings
     public int HttpTimeoutMs { get; set; } = 2000;
     public bool HttpIgnoreCertificateErrors { get; set; } = true;
     public bool ResolveHostNames { get; set; } = true;
-    /// <summary>Probe for other SNMP-Mapper instances (their /api/mapper/info endpoint) during discovery.</summary>
-    public bool MapperApiEnabled { get; set; } = true;
-    /// <summary>Port(s) on which other SNMP-Mapper instances are expected to listen.</summary>
-    public List<int> MapperApiPorts { get; set; } = [8011];
 
     /// <summary>Service probes (TCP connect / HTTP / HTTPS ...) run when TcpEnabled is on.</summary>
     public List<ServiceProbe> Probes { get; set; } =
@@ -351,6 +347,7 @@ public class ProtocolSettings
         new() { Name = "Web", Port = 80, Type = ServiceProbeType.Http },
         new() { Name = "Secure web", Port = 443, Type = ServiceProbeType.Https },
         new() { Name = "Remote Desktop", Port = 3389, Type = ServiceProbeType.Rdp },
+        new() { Name = "SNMP-Mapper", Port = 8011, Type = ServiceProbeType.SnmpMapper },
     ];
 }
 

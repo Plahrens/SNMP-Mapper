@@ -30,6 +30,11 @@ public class ReachabilityService(SnmpClient snmp, MapperPeerService peers, ILogg
             foreach (var p in s.Probes.Where(p => p.Enabled && p.Port is > 0 and < 65536).DistinctBy(p => (p.Port, p.IsWeb)))
             {
                 var name = string.IsNullOrWhiteSpace(p.Name) ? p.Type.ToString() : p.Name.Trim();
+                if (p.Type == ServiceProbeType.SnmpMapper)
+                {
+                    tasks.Add(DetectMapperAsync(ip, p.Port, Math.Max(s.HttpTimeoutMs, 1000), ct));
+                    continue;
+                }
                 if (p.IsWeb)
                 {
                     var tpl = p.UrlTemplate;
@@ -41,9 +46,6 @@ public class ReachabilityService(SnmpClient snmp, MapperPeerService peers, ILogg
                     tasks.Add(Wrap(TcpAsync(ip, p.Port, s.TcpTimeoutMs, ct), r => new DetectionMethod
                         { Protocol = DetectionProtocol.Tcp, Port = p.Port, Name = name, ProbeType = p.Type, Detail = r.Detail }));
             }
-        if (s.MapperApiEnabled)
-            foreach (var port in s.MapperApiPorts.Where(p => p is > 0 and < 65536).Distinct())
-                tasks.Add(DetectMapperAsync(ip, port, Math.Max(s.HttpTimeoutMs, 1000), ct));
         var results = await Task.WhenAll(tasks);
         return results.Where(r => r is not null).Cast<DetectionMethod>().ToList();
 
