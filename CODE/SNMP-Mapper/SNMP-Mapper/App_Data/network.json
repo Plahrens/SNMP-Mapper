@@ -18,8 +18,8 @@
       "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 603,
-      "Y": 199.7,
+      "X": 612.361328125,
+      "Y": 195.81698608398438,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -66,8 +66,10 @@
           "UserDefined": true,
           "Banner": "port 22 open (2 ms)",
           "DiscoveredUtc": "2026-12-16T08:30:47.6082779Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.6583533Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.1448469Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -80,8 +82,10 @@
           "UserDefined": true,
           "Banner": "HTTP 200 OK",
           "DiscoveredUtc": "2026-12-16T08:30:47.6082779Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.6582351Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.1448437Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -181,8 +185,10 @@
           "UserDefined": true,
           "Banner": "port 22 open (3 ms)",
           "DiscoveredUtc": "2026-12-16T08:30:47.9479455Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.6582965Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.1449055Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -195,8 +201,10 @@
           "UserDefined": true,
           "Banner": "HTTP 404 Not Found, server: nginx/1.24.0 (Ubuntu)",
           "DiscoveredUtc": "2026-12-16T08:30:47.9479455Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.6583746Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.144846Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -209,8 +217,10 @@
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T05:27:49.4723799Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.6584114Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.1452411Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -280,22 +290,21 @@
           "LearnedMacs": [
             "10:59:32:7b:7c:e9",
             "10:5f:ad:a8:6a:24",
+            "18:ce:df:5b:57:04",
+            "2c:1b:3a:aa:6b:ec",
             "34:94:54:30:60:08",
             "36:da:92:2a:68:f6",
-            "50:06:f5:4d:f5:78",
+            "58:82:a8:24:eb:3c",
             "6e:7d:44:f4:ea:f5",
             "74:24:9f:bf:03:c1",
             "98:a1:4a:be:08:35",
-            "aa:01:f8:32:3e:be",
-            "bc:d7:d4:f3:7a:e5",
-            "dc:56:7b:7a:5c:bb",
-            "e8:f6:73:8f:94:a5"
+            "dc:56:7b:7a:5c:bb"
           ],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet1",
-          "MaxUtil": 0.001762762629483999
+          "MaxUtil": 0.0017168308766624559
         },
         {
           "IfIndex": 2,
@@ -310,7 +319,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet2",
-          "MaxUtil": 0.0010013694951875613
+          "MaxUtil": 0.0009901984923528146
         },
         {
           "IfIndex": 3,
@@ -351,7 +360,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet5",
-          "MaxUtil": 0.0009964940770266684
+          "MaxUtil": 0.000993009896626825
         },
         {
           "IfIndex": 6,
@@ -366,7 +375,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet6",
-          "MaxUtil": 0.0009964940770266684
+          "MaxUtil": 0.0009713340913800163
         },
         {
           "IfIndex": 7,
@@ -550,7 +559,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet20",
-          "MaxUtil": 0.010410052650002926
+          "MaxUtil": 0.009272011295686866
         },
         {
           "IfIndex": 21,
@@ -580,7 +589,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet22",
-          "MaxUtil": 0.011321939824133723
+          "MaxUtil": 0.010027767880982254
         },
         {
           "IfIndex": 23,
@@ -595,7 +604,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet23",
-          "MaxUtil": 0.010805329477122873
+          "MaxUtil": 0.009731961903147505
         },
         {
           "IfIndex": 24,
@@ -822,8 +831,10 @@
           "UserDefined": true,
           "Banner": "port 23 open (5 ms)",
           "DiscoveredUtc": "2026-12-16T08:31:04.8219073Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.6590842Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.1452438Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -836,8 +847,10 @@
           "UserDefined": true,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T08:01:14.9519356Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.659456Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.145259Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": "admin password",
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -1059,8 +1072,10 @@
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T07:45:45.5130778Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.6584676Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.1449719Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -1140,8 +1155,10 @@
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T07:45:25.2411743Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.6582351Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.1448306Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -1221,8 +1238,10 @@
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T08:16:10.7708728Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.6582401Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.1448297Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -1406,8 +1425,8 @@
       "Vendor": null,
       "IsSimulated": false,
       "ManuallyAdded": false,
-      "X": 40,
-      "Y": 40,
+      "X": 135.75271606445312,
+      "Y": 125.57992553710938,
       "Interfaces": [],
       "Neighbors": [],
       "SnmpEnabled": false,
@@ -1444,8 +1463,10 @@
           "UserDefined": true,
           "Banner": "port 23 open (5 ms)",
           "DiscoveredUtc": "2026-12-16T08:31:01.1162443Z",
-          "LastSeenUtc": "2026-12-17T02:13:24.658577Z",
+          "LastSeenUtc": "2026-12-17T02:29:08.145905Z",
           "IsPrometheusExporter": false,
+          "IsMapperApi": false,
+          "MapperInstanceName": null,
           "Description": null,
           "PollEnabled": true,
           "PollIntervalSeconds": 30,
@@ -1673,6 +1694,10 @@
       "HttpTimeoutMs": 2000,
       "HttpIgnoreCertificateErrors": true,
       "ResolveHostNames": true,
+      "MapperApiEnabled": true,
+      "MapperApiPorts": [
+        8011
+      ],
       "Probes": [
         {
           "Enabled": true,
@@ -1754,6 +1779,8 @@
     "NeighborRefreshMinutes": 10,
     "SnmpTimeoutMs": 2000,
     "WebPort": 8011,
-    "WebListenAllInterfaces": false
+    "WebListenAllInterfaces": false,
+    "InstanceId": "2b66cd84-8abb-4b24-8833-bfbd01dbe0f3",
+    "ShareWithPeers": true
   }
 }

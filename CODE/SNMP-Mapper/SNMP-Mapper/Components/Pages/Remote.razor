@@ -1,0 +1,186 @@
+@page "/remote"
+@using System.Globalization
+@inject MapperPeerService Peers
+@inject NetworkStore Store
+@inject NavigationManager Nav
+
+<PageTitle>Remote SNMP-Mapper - SNMP-Mapper</PageTitle>
+
+<div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+    <a href="map" class="btn btn-sm btn-outline-secondary">← Local map</a>
+    <h1 class="h3 mb-0">Remote network</h1>
+    <nav class="ms-2 small">
+        <a href="map">This instance</a>
+        @for (var i = 0; i < path.Count; i++)
+        {
+            var sub = string.Join(',', path.Take(i + 1));
+            <span class="mx-1">›</span>
+            @if (i == path.Count - 1) { <b>@(snapshot?.InstanceName ?? "…")</b> }
+            else { <a href="remote?via=@sub">@(names.TryGetValue(path[i], out var n) ? n : "peer")</a> }
+        }
+    </nav>
+    <button class="btn btn-sm btn-outline-primary ms-auto" disabled="@loading" @onclick="LoadAsync">@(loading ? "Loading…" : "Refresh")</button>
+</div>
+
+@if (error is not null)
+{
+    <div class="alert alert-danger">@error</div>
+}
+else if (snapshot is null)
+{
+    <p class="text-muted">Loading remote data…</p>
+}
+else
+{
+    var pos = Layout(snapshot);
+    <div class="map-container">
+        <div class="map-canvas">
+            <svg viewBox="0 0 @N(W) @N(H)" class="topology-map">
+                @foreach (var l in snapshot.Links)
+                {
+                    if (!pos.TryGetValue(l.DeviceAId, out var a) || !pos.TryGetValue(l.DeviceBId, out var b)) continue;
+                    <line x1="@N(a.x)" y1="@N(a.y)" x2="@N(b.x)" y2="@N(b.y)" stroke="@Fmt.HealthColor(l.Health)" stroke-width="3"
+                          stroke-dasharray="@(l.State == LinkState.Down ? "8 6" : l.Medium == LinkMedium.Wifi ? "10 6" : "none")">
+                        <title>@l.PortA ↔ @l.PortB (@l.UtilPercent.ToString("0")%)</title>
+                    </line>
+                }
+                @foreach (var d in snapshot.Devices)
+                {
+                    if (!pos.TryGetValue(d.Id, out var p)) continue;
+                    var id = d.Id;
+                    <g class="map-node" transform="translate(@N(p.x),@N(p.y))" @onclick="() => selected = id">
+                        <title>@d.Name @(string.IsNullOrEmpty(d.IpAddress) ? "" : $"({d.IpAddress})")</title>
+                        @if (selected == id) { <circle r="28" fill="none" stroke="#0d6efd" stroke-width="3" /> }
+                        @if (d.IsMapperPeer) { <circle r="26" fill="none" stroke="#6f42c1" stroke-width="2" stroke-dasharray="4 3" /> }
+                        <circle r="22" stroke-width="3" fill="@Fill(d)" stroke="@(d.IsMapperPeer ? "#6f42c1" : "#9aa0a6")" />
+                        <text text-anchor="middle" dy="5" font-size="15" font-weight="700" fill="white">@(d.IsMapperPeer ? "⧉" : Fmt.RoleIcon(d.Role))</text>
+                        <text text-anchor="middle" y="38" font-size="12" class="node-label">@d.Name</text>
+                    </g>
+                }
+            </svg>
+        </div>
+        <div class="map-side card">
+            <div class="card-body">
+                @if (selected is { } sid && snapshot.Devices.FirstOrDefault(x => x.Id == sid) is { } sd)
+                {
+                    <button type="button" class="btn-close float-end" @onclick="() => selected = null"></button>
+                    <h5 class="mb-0">@sd.Name</h5>
+                    <div class="small text-muted mb-2">@(string.IsNullOrEmpty(sd.IpAddress) ? "" : sd.IpAddress + " · ")@sd.Role</div>
+                    @if (sd.HasStatus) { <span class="badge @Fmt.StatusBadge(sd.Status) mb-2">@sd.Status</span> }
+                    @if (sd.IsMapperPeer)
+                    {
+                        <div class="mb-2">
+                            <button class="btn btn-sm btn-primary" @onclick="() => Open(sd.Id)">Open SNMP-Mapper data</button>
+                        </div>
+                    }
+                    <table class="table table-sm small">
+                        <thead><tr><th>Service</th><th>Port</th><th>State</th></tr></thead>
+                        <tbody>
+                            @foreach (var s in sd.Services)
+                            {
+                                <tr>
+                                    <td>@s.Name @if (s.IsMapperApi) { <span class="badge text-bg-primary">peer</span> }</td>
+                                    <td>@(s.Port is { } port ? $"{s.Protocol}/{port}" : s.Protocol)</td>
+                                    <td>@(s.Up switch { true => "Up", false => "Down", _ => "-" })</td>
+                                </tr>
+                            }
+                            @if (sd.Services.Count == 0) { <tr><td colspan="3" class="text-muted">No services</td></tr> }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <h6>@snapshot.InstanceName</h6>
+                    <div class="small">
+                        <div><b>@snapshot.Devices.Count</b> devices, <b>@snapshot.Links.Count</b> links</div>
+                        <div>@snapshot.Devices.Count(d => d.IsMapperPeer) SNMP-Mapper peer(s)</div>
+                        <div class="text-muted">Data as of @snapshot.GeneratedUtc.ToLocalTime().ToString("T")</div>
+                    </div>
+                    <p class="small text-muted mt-2 mb-0">Read-only view. Select a device marked ⧉ to go one level deeper.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <h5 class="mt-3">Services</h5>
+    <table class="table table-sm table-hover">
+        <thead><tr><th>State</th><th>Service</th><th>Port</th><th>Device</th><th>IP</th><th>RTT</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var (d, s) in snapshot.Devices.SelectMany(d => d.Services.Select(s => (d, s))).OrderBy(x => x.d.Name).ThenBy(x => x.s.Port))
+            {
+                var did = d.Id;
+                <tr>
+                    <td><span class="badge @(s.Up switch { true => "text-bg-success", false => "text-bg-danger", _ => "text-bg-secondary" })">@(s.Up switch { true => "Up", false => "Down", _ => "?" })</span></td>
+                    <td>@s.Name</td>
+                    <td>@(s.Port is { } port ? $"{s.Protocol}/{port}" : s.Protocol)</td>
+                    <td><a href="javascript:void(0)" @onclick="() => selected = did">@d.Name</a></td>
+                    <td>@d.IpAddress</td>
+                    <td>@(s.LastRttMs is { } r ? $"{r:0} ms" : "-")</td>
+                    <td>@if (s.IsMapperApi) { <button class="btn btn-sm btn-outline-primary py-0" @onclick="() => Open(did)">Open</button> }</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "via")] public string? Via { get; set; }
+
+    const double W = 1200, H = 800;
+    List<Guid> path = [];
+    MapperSnapshot? snapshot;
+    string? error;
+    bool loading;
+    Guid? selected;
+    // Names of devices along the path, for the breadcrumb.
+    readonly Dictionary<Guid, string> names = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        path = MapperPeerService.ParsePath(Via);
+        if (path.Count > 0 && Store.GetDevice(path[0]) is { } first) names[path[0]] = first.Name;
+        selected = null;
+        await LoadAsync();
+    }
+
+    async Task LoadAsync()
+    {
+        if (path.Count == 0) { Nav.NavigateTo("map"); return; }
+        loading = true; error = null;
+        try
+        {
+            snapshot = await Peers.GetSnapshotAsync(path, CancellationToken.None);
+        }
+        catch (Exception ex) { error = $"Could not load remote data: {ex.Message}"; snapshot = null; }
+        finally { loading = false; }
+    }
+
+    void Open(Guid deviceId)
+    {
+        if (snapshot?.Devices.FirstOrDefault(d => d.Id == deviceId) is { } d) names[deviceId] = d.Name;
+        Nav.NavigateTo($"remote?via={string.Join(',', path.Append(deviceId))}");
+    }
+
+    static string Fill(RemoteDevice d) => !d.HasStatus ? "#6c757d" : d.Status switch
+    {
+        DeviceStatus.Up => "#2b6cb0",
+        DeviceStatus.Warning => "#b7791f",
+        DeviceStatus.Down => "#9b2c2c",
+        _ => "#6c757d"
+    };
+
+    static Dictionary<Guid, (double x, double y)> Layout(MapperSnapshot s)
+    {
+        var result = new Dictionary<Guid, (double x, double y)>();
+        var missing = s.Devices.Where(d => d.X is null || d.Y is null).ToList();
+        foreach (var d in s.Devices.Where(d => d.X is not null && d.Y is not null)) result[d.Id] = (d.X!.Value, d.Y!.Value);
+        for (var i = 0; i < missing.Count; i++)
+        {
+            var angle = 2 * Math.PI * i / Math.Max(1, missing.Count);
+            result[missing[i].Id] = (W / 2 + Math.Cos(angle) * 320, H / 2 + Math.Sin(angle) * 280);
+        }
+        return result;
+    }
+
+    static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+}

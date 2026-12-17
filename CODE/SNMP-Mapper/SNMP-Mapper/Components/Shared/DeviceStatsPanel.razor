@@ -12,6 +12,13 @@
         </div>
         @if (d.HasMonitors) { <span class="badge @Fmt.StatusBadge(d.Status)">@d.Status</span> }
     </div>
+    @if (d.IsMapperPeer)
+    {
+        <div class="alert alert-primary py-1 px-2 small mb-2 d-flex align-items-center gap-2">
+            <span>⧉ SNMP-Mapper instance @(d.MapperService!.MapperInstanceName)</span>
+            <a class="btn btn-sm btn-primary ms-auto py-0" href="remote?via=@d.Id">Open its map</a>
+        </div>
+    }
     <table class="table table-sm mb-2">
         <tbody>
             <tr><th>Uptime</th><td>@Fmt.Uptime(d.Uptime)</td></tr>

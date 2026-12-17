@@ -9,7 +9,7 @@ namespace SNMP_Mapper.Services;
 public record ProbeResult(bool Success, double? RttMs, string Detail);
 
 /// <summary>Detects and checks devices using non-SNMP protocols: ICMP ping, TCP connect and HTTP(S) requests.</summary>
-public class ReachabilityService(SnmpClient snmp, ILogger<ReachabilityService> log)
+public class ReachabilityService(SnmpClient snmp, MapperPeerService peers, ILogger<ReachabilityService> log)
 {
     private readonly HttpClient _http = new(new SocketsHttpHandler
     {
@@ -41,6 +41,9 @@ public class ReachabilityService(SnmpClient snmp, ILogger<ReachabilityService> l
                     tasks.Add(Wrap(TcpAsync(ip, p.Port, s.TcpTimeoutMs, ct), r => new DetectionMethod
                         { Protocol = DetectionProtocol.Tcp, Port = p.Port, Name = name, ProbeType = p.Type, Detail = r.Detail }));
             }
+        if (s.MapperApiEnabled)
+            foreach (var port in s.MapperApiPorts.Where(p => p is > 0 and < 65536).Distinct())
+                tasks.Add(DetectMapperAsync(ip, port, Math.Max(s.HttpTimeoutMs, 1000), ct));
         var results = await Task.WhenAll(tasks);
         return results.Where(r => r is not null).Cast<DetectionMethod>().ToList();
 
@@ -49,6 +52,16 @@ public class ReachabilityService(SnmpClient snmp, ILogger<ReachabilityService> l
             var r = await t;
             return r.Success ? map(r) : null;
         }
+    }
+
+    private async Task<DetectionMethod?> DetectMapperAsync(string ip, int port, int timeoutMs, CancellationToken ct)
+    {
+        var info = await peers.ProbeAsync(ip, port, timeoutMs, ct);
+        return info is null ? null : new DetectionMethod
+        {
+            Protocol = DetectionProtocol.Mapper, Port = port, Name = MapperInfo.ProductName,
+            Detail = string.IsNullOrWhiteSpace(info.Name) ? MapperInfo.ProductName : info.Name
+        };
     }
 
     /// <summary>Checks presence of a device using its stored detection methods (first success wins).</summary>
@@ -70,7 +83,7 @@ public class ReachabilityService(SnmpClient snmp, ILogger<ReachabilityService> l
     public Task<ProbeResult> CheckMethodAsync(Device d, DetectionMethod m, ProtocolSettings s, CancellationToken ct = default) => m.Protocol switch
     {
         DetectionProtocol.Ping => PingAsync(d.IpAddress, s.PingTimeoutMs),
-        DetectionProtocol.Tcp => TcpAsync(d.IpAddress, m.Port ?? 0, s.TcpTimeoutMs, ct),
+        DetectionProtocol.Tcp or DetectionProtocol.Mapper => TcpAsync(d.IpAddress, m.Port ?? 0, s.TcpTimeoutMs, ct),
         DetectionProtocol.Http => HttpAsync((m.Url ?? "http://{ip}/").Replace("{ip}", d.IpAddress, StringComparison.OrdinalIgnoreCase),
             s.HttpTimeoutMs, s.HttpIgnoreCertificateErrors, ct),
         _ => SnmpCheckAsync(d)
@@ -190,6 +203,17 @@ public class ReachabilityService(SnmpClient snmp, ILogger<ReachabilityService> l
             if (m.Protocol == DetectionProtocol.Snmp) { d.SnmpEnabled = true; d.SnmpMonitor.PollEnabled = true; continue; }
             var port = m.Port ?? (m.Protocol == DetectionProtocol.Http && Uri.TryCreate((m.Url ?? "").Replace("{ip}", d.IpAddress, StringComparison.OrdinalIgnoreCase), UriKind.Absolute, out var u) ? u.Port : 0);
             if (port <= 0) continue;
+            if (m.Protocol == DetectionProtocol.Mapper)
+            {
+                var ms = d.Services.FirstOrDefault(x => x.Port == port);
+                if (ms is null) d.Services.Add(ms = new DeviceService { Port = port, DiscoveredUtc = now, PollEnabled = true });
+                ms.Name = MapperInfo.ProductName;
+                ms.UserDefined = true;
+                ms.IsMapperApi = true;
+                ms.MapperInstanceName = m.Detail;
+                ms.LastSeenUtc = now;
+                continue;
+            }
             var named = !string.IsNullOrWhiteSpace(m.Name);
             var svc = d.Services.FirstOrDefault(x => x.Port == port);
             if (svc is null)

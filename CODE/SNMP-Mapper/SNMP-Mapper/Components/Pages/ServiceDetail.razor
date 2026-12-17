@@ -18,6 +18,10 @@
     <span class="text-muted small">@device.IpAddress</span>
     <div class="ms-auto d-flex gap-2">
         <button class="btn btn-sm btn-outline-primary" disabled="@Stats.InFlight" @onclick="CheckNowAsync">Check now</button>
+        @if (svc?.IsMapperApi == true)
+        {
+            <a class="btn btn-sm btn-primary" href="remote?via=@device.Id">⧉ Open SNMP-Mapper data</a>
+        }
         @if (kind != Kind.Snmp || device.SnmpEnabled)
         {
             <button class="btn btn-sm btn-outline-danger" @onclick="Remove">Remove service</button>

@@ -89,6 +89,25 @@
                 <div class="col-3"><label class="form-label small">Timeout (ms)</label><input type="number" min="100" class="form-control form-control-sm" @bind="p.PingTimeoutMs" /></div>
             </div>
 
+            <h6>SNMP-Mapper peers</h6>
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-3 form-check form-switch ms-2">
+                    <input id="mapperapi" class="form-check-input" type="checkbox" @bind="p.MapperApiEnabled" />
+                    <label for="mapperapi" class="form-check-label">Detect other instances</label>
+                </div>
+                <div class="col-3">
+                    <label class="form-label small">API port(s), comma separated</label>
+                    <input class="form-control form-control-sm" value="@string.Join(", ", p.MapperApiPorts)"
+                           @onchange="e => SetMapperPorts(p, e.Value?.ToString())" />
+                </div>
+                <div class="col-4 form-check form-switch ms-2">
+                    <input id="sharepeers" class="form-check-input" type="checkbox" @bind="s.ShareWithPeers" />
+                    <label for="sharepeers" class="form-check-label">Share this instance's data with peers</label>
+                </div>
+            </div>
+            <p class="small text-muted">Other instances that are found appear as special devices. You can browse their maps, including recursively through peers they have found themselves.
+                To be reachable, an instance must listen on all interfaces (General tab).</p>
+
             <h6>Service probes (TCP / HTTP / HTTPS)</h6>
             <div class="row g-2 align-items-end mb-2">
                 <div class="col-3 form-check form-switch ms-2">
@@ -287,6 +306,10 @@
     }
 
     void AddProbe() => s.Protocols.Probes.Add(new ServiceProbe { Type = ServiceProbeType.Tcp });
+
+    static void SetMapperPorts(ProtocolSettings p, string? text) =>
+        p.MapperApiPorts = (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => int.TryParse(x, out var n) ? n : 0).Where(n => n is > 0 and < 65536).Distinct().ToList();
 
     void SetType(ServiceProbe p, string? value)
     {

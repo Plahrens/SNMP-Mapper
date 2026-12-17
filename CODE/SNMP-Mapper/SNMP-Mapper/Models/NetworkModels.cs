@@ -79,6 +79,10 @@ public class Device
     /// <summary>True when the device has no IP address (e.g. an unmanaged switch placed on the map manually).</summary>
     [JsonIgnore] public bool HasIp => !string.IsNullOrWhiteSpace(IpAddress);
 
+    /// <summary>The SNMP-Mapper API service when another instance of this app runs on the device.</summary>
+    [JsonIgnore] public DeviceService? MapperService => Services.FirstOrDefault(s => s.IsMapperApi);
+    [JsonIgnore] public bool IsMapperPeer => MapperService is not null;
+
     /// <summary>True when at least one service/monitor exists; devices without any have no status and are excluded from counts.</summary>
     [JsonIgnore] public bool HasMonitors => IsSimulated
         || (HasIp && (SnmpEnabled || HasPing || Services.Count > 0 || (Prometheus.Enabled && HasPrometheus)));
@@ -243,7 +247,7 @@ public class Link
     }
 }
 
-public enum DetectionProtocol { Snmp, Ping, Tcp, Http }
+public enum DetectionProtocol { Snmp, Ping, Tcp, Http, Mapper }
 
 public enum LinkMedium { Wired, Fiber, Wifi }
 
@@ -288,6 +292,7 @@ public class DetectionMethod
     {
         DetectionProtocol.Tcp => $"TCP/{Port}",
         DetectionProtocol.Http => $"HTTP {Url}",
+        DetectionProtocol.Mapper => $"SNMP-Mapper/{Port}",
         _ => Protocol.ToString().ToUpperInvariant()
     };
 }
@@ -333,6 +338,10 @@ public class ProtocolSettings
     public int HttpTimeoutMs { get; set; } = 2000;
     public bool HttpIgnoreCertificateErrors { get; set; } = true;
     public bool ResolveHostNames { get; set; } = true;
+    /// <summary>Probe for other SNMP-Mapper instances (their /api/mapper/info endpoint) during discovery.</summary>
+    public bool MapperApiEnabled { get; set; } = true;
+    /// <summary>Port(s) on which other SNMP-Mapper instances are expected to listen.</summary>
+    public List<int> MapperApiPorts { get; set; } = [8011];
 
     /// <summary>Service probes (TCP connect / HTTP / HTTPS ...) run when TcpEnabled is on.</summary>
     public List<ServiceProbe> Probes { get; set; } =
@@ -359,6 +368,10 @@ public class ThresholdSettings
     public int WebPort { get; set; } = 8011;
     /// <summary>Listen on all network interfaces instead of localhost only.</summary>
     public bool WebListenAllInterfaces { get; set; }
+    /// <summary>Unique id of this SNMP-Mapper instance (used so peers don't discover themselves).</summary>
+    public Guid InstanceId { get; set; } = Guid.NewGuid();
+    /// <summary>Allow other SNMP-Mapper instances to read this instance's network data via /api/mapper/*.</summary>
+    public bool ShareWithPeers { get; set; } = true;
 }
 
 public sealed class LinkView

@@ -19,6 +19,7 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddSingleton<NetworkStore>();
 builder.Services.AddSingleton<SnmpClient>();
+builder.Services.AddSingleton<MapperPeerService>();
 builder.Services.AddSingleton<ReachabilityService>();
 builder.Services.AddSingleton<PrometheusService>();
 builder.Services.AddSingleton<PostgresService>();
@@ -59,6 +60,16 @@ app.MapGet("/api/backup/export", (NetworkStore store) =>
 app.MapGet("/api/settings/export", (NetworkStore store) =>
     Results.File(
         "application/json", $"snmp-mapper-settings-{DateTime.Now:yyyyMMdd-HHmm}.json"));
+app.MapGet(MapperPeerService.InfoPath, (MapperPeerService peers, NetworkStore store) =>
+    store.Settings.ShareWithPeers ? Results.Ok(peers.GetInfo()) : Results.NotFound());
+app.MapGet(MapperPeerService.SnapshotPath, async (string? via, MapperPeerService peers, NetworkStore store, CancellationToken ct) =>
+{
+    if (!store.Settings.ShareWithPeers) return Results.NotFound();
+    try { return Results.Ok(await peers.GetSnapshotAsync(MapperPeerService.ParsePath(via), ct)); }
+    catch (KeyNotFoundException ex) { return Results.NotFound(ex.Message); }
+    catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or InvalidDataException or TaskCanceledException)
+    { return Results.Problem(ex.Message, statusCode: StatusCodes.Status502BadGateway); }
+});
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

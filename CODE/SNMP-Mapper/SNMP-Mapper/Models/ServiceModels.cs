@@ -11,6 +11,10 @@ public class DeviceService
     public DateTime DiscoveredUtc { get; set; } = DateTime.UtcNow;
     public DateTime LastSeenUtc { get; set; } = DateTime.UtcNow;
     public bool IsPrometheusExporter { get; set; }
+    /// <summary>True when this port hosts another SNMP-Mapper instance whose data can be browsed.</summary>
+    public bool IsMapperApi { get; set; }
+    /// <summary>Instance name reported by the remote SNMP-Mapper.</summary>
+    public string? MapperInstanceName { get; set; }
     public string? Description { get; set; }
     public bool PollEnabled { get; set; } = true;
     public int PollIntervalSeconds { get; set; } = 30;
