@@ -19,7 +19,7 @@
 <div class="d-flex align-items-center gap-2 mb-3">
     <a href="devices" class="btn btn-sm btn-outline-secondary">← Devices</a>
     <h1 class="h3 mb-0">@device.Name</h1>
-    <span class="badge @Fmt.StatusBadge(device.Status)">@device.Status</span>
+    @if (device.HasMonitors) { <span class="badge @Fmt.StatusBadge(device.Status)">@device.Status</span> }
     <div class="ms-auto d-flex gap-2">
         @if (!device.IsSimulated && device.SnmpEnabled)
         {
@@ -392,6 +392,7 @@
     {
         device?.Services.Remove(s);
         Store.Save();
+        Store.NotifyChanged();
     }
 
     void AddService()

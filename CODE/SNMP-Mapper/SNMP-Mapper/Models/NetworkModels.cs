@@ -75,6 +75,13 @@ public class Device
     /// <summary>Ping is listed as a service once the device has been found via ICMP.</summary>
     [JsonIgnore] public bool HasPing => DetectedBy.Any(m => m.Protocol == DetectionProtocol.Ping) || PingStats.Responses > 0;
     [JsonIgnore] public bool HasPrometheus => !string.IsNullOrWhiteSpace(Prometheus.Url);
+
+    /// <summary>True when the device has no IP address (e.g. an unmanaged switch placed on the map manually).</summary>
+    [JsonIgnore] public bool HasIp => !string.IsNullOrWhiteSpace(IpAddress);
+
+    /// <summary>True when at least one service/monitor exists; devices without any have no status and are excluded from counts.</summary>
+    [JsonIgnore] public bool HasMonitors => IsSimulated
+        || (HasIp && (SnmpEnabled || HasPing || Services.Count > 0 || (Prometheus.Enabled && HasPrometheus)));
     [JsonIgnore] public ServiceStats PrometheusStats { get; } = new();
     [JsonIgnore] public bool InterrogationInFlight { get; set; }
     [JsonIgnore] public string? InterrogationProgress { get; set; }
@@ -99,6 +106,7 @@ public class Device
         get
         {
             if (IsSimulated) return PollStatus;
+            if (!HasMonitors) return DeviceStatus.Unknown;
             var results = new List<bool?>();
             if (SnmpEnabled && SnmpMonitor.PollEnabled) results.Add(SnmpStats.IsUp);
             if (HasPing && PingMonitor.PollEnabled) results.Add(PingStats.IsUp);

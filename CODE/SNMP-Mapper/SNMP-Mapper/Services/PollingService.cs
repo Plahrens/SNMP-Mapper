@@ -65,26 +65,26 @@ public class PollingService(NetworkStore store, SnmpClient snmp, TopologyService
     {
         sim.Tick(DateTime.UtcNow);
         var now = DateTime.UtcNow;
-        foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.PingMonitor.PollEnabled && !d.PingStats.InFlight
+        foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.HasIp && d.PingMonitor.PollEnabled && !d.PingStats.InFlight
             && (d.HasPing || (!d.SnmpEnabled && d.DetectedBy.Count == 0 && d.Services.Count == 0))))
         {
             var interval = TimeSpan.FromSeconds(Math.Max(5, d.PingMonitor.IntervalSeconds));
             if (d.PingStats.LastCheck is null || now - d.PingStats.LastCheck >= interval)
                 _ = PingAsync(d, ct);
         }
-        foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.Prometheus.Enabled && !string.IsNullOrWhiteSpace(d.Prometheus.Url)))
+        foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.HasIp && d.Prometheus.Enabled && !string.IsNullOrWhiteSpace(d.Prometheus.Url)))
         {
             var interval = TimeSpan.FromSeconds(Math.Max(5, d.Prometheus.IntervalSeconds));
             if (d.Metrics is null || now - d.Metrics.Scraped >= interval)
                 _ = ScrapeAsync(d, ct);
         }
-        foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.Services.Count > 0))
+        foreach (var d in store.Devices.Where(d => !d.IsSimulated && d.HasIp && d.Services.Count > 0))
         {
             foreach (var s in d.Services.Where(s => s.PollEnabled && !s.Stats.InFlight
                 && (s.Stats.LastCheck is null || now - s.Stats.LastCheck >= TimeSpan.FromSeconds(Math.Max(5, s.PollIntervalSeconds)))))
                 _ = CheckServiceAsync(d, s, ct);
         }
-        var devices = store.Devices.Where(d => !d.IsSimulated && d.SnmpEnabled && d.SnmpMonitor.PollEnabled
+        var devices = store.Devices.Where(d => !d.IsSimulated && d.HasIp && d.SnmpEnabled
             && (d.SnmpStats.LastCheck is null || now - d.SnmpStats.LastCheck >= TimeSpan.FromSeconds(Math.Max(1, d.SnmpMonitor.IntervalSeconds) - 0.5))).ToList();
         await Parallel.ForEachAsync(devices, new ParallelOptions { MaxDegreeOfParallelism = 16, CancellationToken = ct },
             async (d, _) => await PollDeviceAsync(d));

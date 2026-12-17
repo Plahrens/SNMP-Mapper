@@ -12,7 +12,7 @@
     <div class="card-header">Add device manually</div>
     <div class="card-body">
         <div class="row g-2 align-items-end">
-            <div class="col-md-2"><label class="form-label small">IP / Hostname</label><input class="form-control form-control-sm" @bind="newIp" placeholder="192.168.1.1" /></div>
+            <label class="form-label small">IP / Hostname (blank = no IP)</label>
             <div class="col-md-2"><label class="form-label small">Display name (optional)</label><input class="form-control form-control-sm" @bind="newName" /></div>
             <div class="col-md-2"><label class="form-label small">Community</label><input class="form-control form-control-sm" @bind="newCommunity" /></div>
             <div class="col-md-1"><label class="form-label small">Version</label>
@@ -40,7 +40,7 @@
                 {
                     var linkCount = links.Count(l => l.DeviceAId == d.Id || l.DeviceBId == d.Id);
                     <tr class="@(selected?.Id == d.Id ? "table-active" : "")" @onclick="() => selected = d">
-                        <td><span class="badge @Fmt.StatusBadge(d.Status)">@d.Status</span></td>
+                        <td data-sort="@(d.HasMonitors ? d.Status.ToString() : "~")">@if (d.HasMonitors) { <span class="badge @Fmt.StatusBadge(d.Status)">@d.Status</span> }</td>
                         <td><a href="devices/@d.Id" @onclick:stopPropagation>@d.Name</a></td>
                         <td>@d.IpAddress</td>
                         <td>@d.Role</td>
@@ -51,7 +51,7 @@
                         <td>@(d.ResponseTimeMs is { } rt ? $"{rt:0} ms" : "-")</td>
                         <td class="small text-muted">@Fmt.Ago(d.LastPolled)</td>
                         <td class="text-nowrap" @onclick:stopPropagation>
-                            <button class="btn btn-sm btn-outline-secondary" title="Re-query device and neighbors" @onclick="() => RefreshAsync(d)">↻</button>
+                            @if (d.HasIp) { <button class="btn btn-sm btn-outline-secondary" title="Re-query device and neighbors" @onclick="() => RefreshAsync(d)">↻</button> }
                             <button class="btn btn-sm btn-outline-danger" title="Remove" @onclick="() => Remove(d)">✕</button>
                         </td>
                     </tr>
@@ -101,7 +101,15 @@
 
     async Task AddAsync()
     {
-        if (string.IsNullOrWhiteSpace(newIp)) { message = "IP address is required."; messageOk = false; return; }
+        if (string.IsNullOrWhiteSpace(newIp))
+        {
+            if (string.IsNullOrWhiteSpace(newName)) { message = "Enter an IP address, or a display name for a device without an IP."; messageOk = false; return; }
+            Store.AddDevice(new Device { Name = newName.Trim(), IpAddress = "", SnmpEnabled = false, ManuallyAdded = true, Role = "Switch" });
+            message = $"Added {newName.Trim()} (no IP address). Place it on the map and add links manually.";
+            messageOk = true;
+            newName = "";
+            return;
+        }
         busy = true; message = null;
         try
         {
@@ -150,7 +158,8 @@
 
     async Task Remove(Device d)
     {
-        if (!await JS.InvokeAsync<bool>("confirm", $"Delete device '{d.Name}' ({d.IpAddress}) and its links?")) return;
+        var label = d.HasIp ? $"{d.Name} ({d.IpAddress})" : d.Name;
+        if (!await JS.InvokeAsync<bool>("confirm", $"Delete device '{label}' and its links?")) return;
         if (selected?.Id == d.Id) selected = null;
         Store.RemoveDevice(d.Id);
     }

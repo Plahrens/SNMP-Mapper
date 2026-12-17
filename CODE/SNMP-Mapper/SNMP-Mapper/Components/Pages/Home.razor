@@ -5,7 +5,8 @@
 <PageTitle>Dashboard - SNMP-Mapper</PageTitle>
 
 @{
-	var devices = Store.Devices;
+	var allDevices = Store.Devices;
+	var devices = allDevices.Where(d => d.HasMonitors).ToList();
 	var links = Store.GetLinkViews();
 	var alerts = links.Where(l => l.Health is HealthLevel.Critical or HealthLevel.Warning or HealthLevel.Down)
 					  .OrderBy(l => l.Health switch { HealthLevel.Down => 0, HealthLevel.Critical => 1, _ => 2 })
@@ -14,7 +15,7 @@
 
 <h1 class="h3 mb-3">Network Dashboard</h1>
 
-@if (devices.Count == 0)
+@if (allDevices.Count == 0)
 {
 	<div class="alert alert-info">
 		No devices yet. <a href="discovery">Run a discovery</a>, <a href="devices">add devices manually</a>, or load the demo network from the Discovery page.
