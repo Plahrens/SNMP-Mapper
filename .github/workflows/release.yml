@@ -48,6 +48,7 @@ jobs:
         run: |
           if (-not (Test-Path publish/SNMP-Mapper.exe)) { throw "SNMP-Mapper.exe missing from publish output" }
           if (-not (Test-Path publish/wwwroot)) { throw "wwwroot missing from publish output" }
+          if (-not (Test-Path publish/SNMP-Mapper.staticwebassets.endpoints.json)) { Write-Warning "static web assets manifest missing; app will fall back to UseStaticFiles" }
           Get-ChildItem publish -Recurse -File | Select-Object -ExpandProperty FullName
 
       - name: Install WiX

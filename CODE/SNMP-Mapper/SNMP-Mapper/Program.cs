@@ -44,7 +44,14 @@ app.UseHttpsRedirection();
 
 app.UseAntiforgery();
 
-app.MapStaticAssets();
+var staticManifest = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.staticwebassets.endpoints.json");
+if (File.Exists(staticManifest))
+    app.MapStaticAssets(staticManifest);
+else
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.Combine(AppContext.BaseDirectory, "wwwroot"))
+    });
 app.MapGet("/api/backup/export", (NetworkStore store) =>
     Results.File(store.ExportBackup(), "application/json", $"snmp-mapper-backup-{DateTime.Now:yyyyMMdd-HHmm}.json"));
 app.MapGet("/api/settings/export", (NetworkStore store) =>
