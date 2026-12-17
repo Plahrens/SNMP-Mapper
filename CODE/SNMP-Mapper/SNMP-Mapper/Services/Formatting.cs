@@ -52,7 +52,22 @@ public static class Fmt
         DeviceStatus.Up => "bg-success",
         DeviceStatus.Down => "bg-danger",
         DeviceStatus.Warning => "bg-warning text-dark",
+        DeviceStatus.Critical => "bg-danger bg-gradient border border-warning",
         _ => "bg-secondary"
+    };
+
+    public static string LevelBadge(HealthLevel l) => l switch
+    {
+        HealthLevel.Normal => "bg-success",
+        HealthLevel.Warning => "bg-warning text-dark",
+        HealthLevel.Critical => "bg-danger bg-gradient border border-warning",
+        HealthLevel.Down => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    public static string LevelText(HealthLevel l) => l switch
+    {
+        HealthLevel.Normal => "Up", HealthLevel.Unknown => "?", _ => l.ToString()
     };
 
     public static string RoleIcon(string role) => role switch

@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SNMP_Mapper.Models;
 
-public enum DeviceStatus { Unknown, Up, Down, Warning }
+public enum DeviceStatus { Unknown, Up, Down, Warning, Critical }
 
 public enum LinkState { Unknown, Up, Down }
 
@@ -120,9 +120,35 @@ public class Device
             var known = results.Where(r => r.HasValue).Select(r => r!.Value).ToList();
             if (known.Count == 0) return PollStatus;
             if (!known.Any(r => r)) return DeviceStatus.Down;
-            return known.All(r => r) ? DeviceStatus.Up : DeviceStatus.Warning;
+            var status = known.All(r => r) ? DeviceStatus.Up : DeviceStatus.Warning;
+            return PrometheusLevel switch
+            {
+                HealthLevel.Critical => DeviceStatus.Critical,
+                HealthLevel.Warning => DeviceStatus.Warning,
+                _ => status
+            };
         }
         set => PollStatus = value;
+    }
+
+    /// <summary>Prometheus metrics currently breaching their warning/critical limits.</summary>
+    [JsonIgnore]
+    public List<MetricBreach> PrometheusBreaches =>
+        Prometheus.Enabled && HasPrometheus && Metrics is { } m ? m.Evaluate(Prometheus.Thresholds) : [];
+
+    /// <summary>Prometheus service state: Down when the exporter fails, otherwise the worst threshold breach.</summary>
+    [JsonIgnore]
+    public HealthLevel PrometheusLevel
+    {
+        get
+        {
+            if (!Prometheus.Enabled || !HasPrometheus) return HealthLevel.Unknown;
+            if (PrometheusStats.IsUp is null) return HealthLevel.Unknown;
+            if (PrometheusStats.IsUp == false) return HealthLevel.Down;
+            var b = PrometheusBreaches;
+            if (b.Any(x => x.Level == HealthLevel.Critical)) return HealthLevel.Critical;
+            return b.Count > 0 ? HealthLevel.Warning : HealthLevel.Normal;
+        }
     }
     [JsonIgnore] public TimeSpan? Uptime { get; set; }
     [JsonIgnore] public DateTime? LastPolled { get; set; }

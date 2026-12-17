@@ -28,7 +28,7 @@
                     var key = e.Key;
                     <tr class="@(selected?.Key == key ? "table-active" : "")" @onclick="() => selectedKey = key">
                         <td @onclick:stopPropagation><input type="checkbox" class="form-check-input" checked="@e.Poll" @onchange="ev => Update(() => e.SetPoll(ev.Value is true))" /></td>
-                        <td><span class="badge @StateBadge(e.Poll ? st.IsUp : null)">@(e.Poll ? StateText(st.IsUp) : "Off")</span></td>
+                        <td>@if (e.Poll && e.Kind == EntryKind.Prometheus && st.IsUp == true && e.Device.PrometheusLevel is HealthLevel.Warning or HealthLevel.Critical) { <span class="badge @Fmt.LevelBadge(e.Device.PrometheusLevel)">@e.Device.PrometheusLevel</span> } else { <span class="badge @StateBadge(e.Poll ? st.IsUp : null)">@(e.Poll ? StateText(st.IsUp) : "Off")</span> }</td>
                         <td>
                             @e.Name
                             @if (e.Kind == EntryKind.Snmp) { <span class="badge bg-primary ms-1">SNMP</span> }
@@ -62,6 +62,10 @@
                 <div class="card-body">
                     <button type="button" class="btn-close float-end" @onclick="() => selectedKey = null"></button>
                     <h5 class="mb-0">@s.Name <span class="badge @StateBadge(st.IsUp)">@StateText(st.IsUp)</span></h5>
+                    @if (s.Kind == EntryKind.Prometheus && s.Device.PrometheusBreaches is { Count: > 0 } br)
+                    {
+                        <div class="small mb-2">@foreach (var b in br) { <span class="badge @Fmt.LevelBadge(b.Level) me-1">@MetricThreshold.Label(b.Metric): @b.Value.ToString("0.#")@MetricThreshold.Unit(b.Metric)</span> }</div>
+                    }
                     <div class="small text-muted mb-2">@(s.Kind == EntryKind.Ping ? "icmp" : $"{s.Protocol}/{s.Port}") on <a href="devices/@s.Device.Id">@s.Device.Name</a> (@s.Device.IpAddress)</div>
                     @if (!string.IsNullOrWhiteSpace(s.Description)) { <div class="small mb-2">@s.Description</div> }
 

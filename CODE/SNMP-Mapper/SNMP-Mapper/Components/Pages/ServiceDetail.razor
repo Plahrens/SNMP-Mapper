@@ -14,7 +14,14 @@
 <div class="d-flex align-items-center gap-2 mb-3">
     <a href="devices/@device.Id" class="btn btn-sm btn-outline-secondary">← @device.Name</a>
     <h1 class="h3 mb-0">@Title</h1>
-    <span class="badge @Badge">@(Poll ? (Stats.IsUp switch { true => "Up", false => "Down", _ => "?" }) : "Off")</span>
+    @if (kind == Kind.Prom && Poll)
+    {
+        <span class="badge @Fmt.LevelBadge(device.PrometheusLevel)">@Fmt.LevelText(device.PrometheusLevel)</span>
+    }
+    else
+    {
+        <span class="badge @Badge">@(Poll ? (Stats.IsUp switch { true => "Up", false => "Down", _ => "?" }) : "Off")</span>
+    }
     <span class="text-muted small">@device.IpAddress</span>
     <div class="ms-auto d-flex gap-2">
         <button class="btn btn-sm btn-outline-primary" disabled="@Stats.InFlight" @onclick="CheckNowAsync">Check now</button>
@@ -79,6 +86,30 @@
                         <input class="form-control form-control-sm" placeholder="http://@device.IpAddress:9100/metrics" @bind="device.Prometheus.Url" @bind:after="Save" /></div>
                 </div>
             </div>
+            <div class="card mt-3">
+                <div class="card-header d-flex align-items-center">Metric limits
+                    <button class="btn btn-sm btn-link ms-auto p-0" @onclick="ResetThresholds">Reset</button></div>
+                <div class="card-body p-2">
+                    <table class="table table-sm small align-middle mb-1">
+                        <thead><tr><th></th><th>Metric</th><th>Warning</th><th>Critical</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var t in Thresholds())
+                            {
+                                var lvl = t.Evaluate(device.Metrics?.Value(t.Metric));
+                                var bad = t.Warning is { } w && t.Critical is { } c && w > c;
+                                <tr>
+                                    <td><input type="checkbox" class="form-check-input" checked="@t.Enabled" @onchange="e => { t.Enabled = e.Value is true; Save(); }" /></td>
+                                    <td>@MetricThreshold.Label(t.Metric) <span class="text-muted">@MetricThreshold.Unit(t.Metric)</span></td>
+                                    <td><input type="number" step="any" class="form-control form-control-sm @(bad ? "is-invalid" : "")" style="width:80px" value="@t.Warning" @onchange="e => { t.Warning = ParseLimit(e.Value); Save(); }" /></td>
+                                    <td><input type="number" step="any" class="form-control form-control-sm @(bad ? "is-invalid" : "")" style="width:80px" value="@t.Critical" @onchange="e => { t.Critical = ParseLimit(e.Value); Save(); }" /></td>
+                                    <td>@if (t.Enabled && lvl != HealthLevel.Normal) { <span class="badge @Fmt.LevelBadge(lvl)">@lvl</span> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <div class="text-muted small">Breaches set this service and the device to Warning/Critical. Leave a limit blank to disable it.</div>
+                </div>
+            </div>
         }
         else if (svc is not null && (svc.IsPostgres || svc.Postgres is not null))
         {
@@ -132,6 +163,68 @@
                 <div class="card-header">Exporter metrics <span class="badge bg-secondary">@m.ExporterType</span></div>
                 <div class="card-body">
                     @if (m.Error is not null) { <div class="alert alert-danger py-1 small">@m.Error</div> }
+                    @if (m.HostName is not null || m.OsName is not null)
+                    {
+                        <div class="small text-muted mb-2">
+                            @m.HostName @(m.OsName is null ? "" : $"· {m.OsName}") @(m.Kernel is null ? "" : $"· {m.Kernel}") @(m.Architecture is null ? "" : $"· {m.Architecture}")
+                        </div>
+                    }
+                    <div class="row row-cols-1 row-cols-md-3 g-2 mb-3">
+                        <div>
+                            <div class="small fw-semibold">CPU @(m.CpuCores is { } cc ? $"({cc} cores)" : "")</div>
+                            <UtilBar Percent="@(m.CpuPercent ?? 0)" Health="@Level(m.CpuPercent)" />
+                        </div>
+                        <div>
+                            <div class="small fw-semibold">RAM @Fmt.Bytes(m.MemUsedBytes) / @Fmt.Bytes(m.MemTotalBytes)</div>
+                            <UtilBar Percent="@(m.MemPercent ?? 0)" Health="@Level(m.MemPercent)" />
+                        </div>
+                        <div>
+                            <div class="small fw-semibold">Disk space @Fmt.Bytes(m.DiskUsedBytes) / @Fmt.Bytes(m.DiskTotalBytes)</div>
+                            <UtilBar Percent="@(m.DiskPercent ?? 0)" Health="@Level(m.DiskPercent)" />
+                        </div>
+                    </div>
+                    <div class="row row-cols-2 row-cols-md-4 g-2 small">
+                        <div><b>Disk read:</b> @(m.DiskReadBytesPerSec is { } dr ? $"{Fmt.Bytes(dr)}/s" : "-")</div>
+                        <div><b>Disk write:</b> @(m.DiskWriteBytesPerSec is { } dw ? $"{Fmt.Bytes(dw)}/s" : "-")</div>
+                        <div><b>Net rx:</b> @(m.NetRxBytesPerSec is { } nr ? Fmt.Bps(nr * 8) : "-")</div>
+                        <div><b>Net tx:</b> @(m.NetTxBytesPerSec is { } nt ? Fmt.Bps(nt * 8) : "-")</div>
+                    </div>
+                    @if (m.Filesystems.Count > 0)
+                    {
+                        <div class="small fw-semibold mt-3">Filesystems</div>
+                        <table class="table table-sm small mb-0">
+                            <thead><tr><th>Mount</th><th>Type</th><th>Used</th><th>Free</th><th>Size</th><th style="width:30%">Usage</th></tr></thead>
+                            <tbody>
+                                @foreach (var f in m.Filesystems)
+                                {
+                                    <tr>
+                                        <td class="font-monospace">@f.Mount</td><td>@f.Type</td>
+                                        <td>@Fmt.Bytes(f.UsedBytes)</td><td>@Fmt.Bytes(f.FreeBytes)</td><td>@Fmt.Bytes(f.SizeBytes)</td>
+                                        <UtilBar Percent="@f.UsedPercent" Health="@Level(f.UsedPercent)" />
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    @if (m.Nics.Count > 0)
+                    {
+                        <div class="small fw-semibold mt-3">Network interfaces</div>
+                        <table class="table table-sm small mb-0">
+                            <thead><tr><th>Interface</th><th>Rx rate</th><th>Tx rate</th><th>Rx total</th><th>Tx total</th></tr></thead>
+                            <tbody>
+                                @foreach (var n in m.Nics)
+                                {
+                                    <tr>
+                                        <td class="font-monospace">@n.Name</td>
+                                        n.RxBytesPerSec is { } nrx ? Fmt.Bps(nrx * 8)
+                                        <td>@(n.TxBytesPerSec is { } t2 ? Fmt.Bps(t2 * 8) : "-")</td>
+                                        <td>@Fmt.Bytes(n.RxTotal)</td><td>@Fmt.Bytes(n.TxTotal)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    <hr class="my-2" />
                     <div class="row row-cols-2 row-cols-md-4 g-2 small">
                         <div><b>CPU:</b> @(m.CpuPercent is { } c ? Fmt.Pct(c) : "-")</div>
                         <div><b>Memory:</b> @Fmt.Bytes(m.MemUsedBytes) / @Fmt.Bytes(m.MemTotalBytes)</div>
@@ -210,6 +303,8 @@
     Kind kind;
     string? metricFilter;
 
+    static HealthLevel Level(double? p) => p switch { null => HealthLevel.Unknown, >= 90 => HealthLevel.Critical, >= 75 => HealthLevel.Warning, _ => HealthLevel.Normal };
+
     protected override void OnParametersSet() => Load();
     protected override void OnDataChanged() => Load();
 
@@ -222,6 +317,18 @@
 
     string Title => kind switch { Kind.Ping => "Ping", Kind.Snmp => "SNMP", Kind.Prom => "Prometheus exporter", _ => $"{svc?.Name} ({svc?.Port}/tcp)" };
     ServiceStats Stats => kind switch { Kind.Ping => device!.PingStats, Kind.Snmp => device!.SnmpStats, Kind.Prom => device!.PrometheusStats, _ => svc!.Stats };
+    List<MetricThreshold> Thresholds()
+    {
+        var list = device!.Prometheus.Thresholds;
+        foreach (var d in MetricThreshold.Defaults().Where(d => list.All(t => t.Metric != d.Metric))) list.Add(d);
+        return list.OrderBy(t => t.Metric).ToList();
+    }
+
+    void ResetThresholds() { device!.Prometheus.Thresholds = MetricThreshold.Defaults(); Save(); }
+
+    static double? ParseLimit(object? v) =>
+        double.TryParse(v?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
+
     string Badge => !Poll ? "bg-secondary" : Stats.IsUp switch { true => "bg-success", false => "bg-danger", _ => "bg-secondary" };
 
     bool Poll => kind switch { Kind.Ping => device!.PingMonitor.PollEnabled, Kind.Snmp => device!.SnmpEnabled && device.SnmpMonitor.PollEnabled, Kind.Prom => device!.Prometheus.Enabled, _ => svc!.PollEnabled };

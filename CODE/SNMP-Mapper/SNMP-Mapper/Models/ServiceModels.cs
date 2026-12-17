@@ -150,7 +150,59 @@ public class PrometheusSettings
     public int IntervalSeconds { get; set; } = 30;
     public string? Description { get; set; }
     public bool FeedHealth { get; set; } = true;
+    /// <summary>Warning/critical limits on exporter metrics; breaches escalate the service and device status.</summary>
+    public List<MetricThreshold> Thresholds { get; set; } = MetricThreshold.Defaults();
 }
+
+public enum PromMetric { Cpu, Memory, Disk, FilesystemMax, Temperature, Load1, DiskReadMBps, DiskWriteMBps, NetRxMbps, NetTxMbps }
+
+public class MetricThreshold
+{
+    public PromMetric Metric { get; set; }
+    public bool Enabled { get; set; } = true;
+    public double? Warning { get; set; }
+    public double? Critical { get; set; }
+
+    public static string Label(PromMetric m) => m switch
+    {
+        PromMetric.Cpu => "CPU utilization", PromMetric.Memory => "RAM utilization", PromMetric.Disk => "Disk space (total)",
+        PromMetric.FilesystemMax => "Fullest filesystem", PromMetric.Temperature => "Temperature", PromMetric.Load1 => "Load (1m)",
+        PromMetric.DiskReadMBps => "Disk read", PromMetric.DiskWriteMBps => "Disk write",
+        PromMetric.NetRxMbps => "Network rx", PromMetric.NetTxMbps => "Network tx", _ => m.ToString()
+    };
+
+    public static string Unit(PromMetric m) => m switch
+    {
+        PromMetric.Cpu or PromMetric.Memory or PromMetric.Disk or PromMetric.FilesystemMax => "%",
+        PromMetric.Temperature => "°C", PromMetric.Load1 => "",
+        PromMetric.DiskReadMBps or PromMetric.DiskWriteMBps => "MB/s",
+        PromMetric.NetRxMbps or PromMetric.NetTxMbps => "Mbit/s", _ => ""
+    };
+
+    public static List<MetricThreshold> Defaults() =>
+    [
+        new() { Metric = PromMetric.Cpu, Warning = 80, Critical = 95 },
+        new() { Metric = PromMetric.Memory, Warning = 85, Critical = 95 },
+        new() { Metric = PromMetric.Disk, Warning = 85, Critical = 95, Enabled = false },
+        new() { Metric = PromMetric.FilesystemMax, Warning = 85, Critical = 95 },
+        new() { Metric = PromMetric.Temperature, Warning = 75, Critical = 90 },
+        new() { Metric = PromMetric.Load1, Enabled = false },
+        new() { Metric = PromMetric.DiskReadMBps, Enabled = false },
+        new() { Metric = PromMetric.DiskWriteMBps, Enabled = false },
+        new() { Metric = PromMetric.NetRxMbps, Enabled = false },
+        new() { Metric = PromMetric.NetTxMbps, Enabled = false },
+    ];
+
+    public HealthLevel Evaluate(double? value)
+    {
+        if (!Enabled || value is not { } v) return HealthLevel.Normal;
+        if (Critical is { } c && v >= c) return HealthLevel.Critical;
+        if (Warning is { } w && v >= w) return HealthLevel.Warning;
+        return HealthLevel.Normal;
+    }
+}
+
+public record MetricBreach(PromMetric Metric, double Value, HealthLevel Level);
 
 public class PrometheusSnapshot
 {
@@ -167,7 +219,34 @@ public class PrometheusSnapshot
     public double? NetRxBytesPerSec { get; set; }
     public double? NetTxBytesPerSec { get; set; }
     public double? TemperatureC { get; set; }
-    public int SeriesCount { get; set; }
+    public int? CpuCores { get; set; }
+    public string? HostName { get; set; }
+    public string? OsName { get; set; }
+    public string? Kernel { get; set; }
+    public string? Architecture { get; set; }
+    public double? DiskReadBytesPerSec { get; set; }
+    public double? DiskWriteBytesPerSec { get; set; }
+    public double? DiskReadTotal { get; set; }
+    public double? DiskWriteTotal { get; set; }
+    public List<PromFilesystem> Filesystems { get; set; } = [];
+    public List<PromNic> Nics { get; set; } = [];
+    [System.Text.Json.Serialization.JsonIgnore] public double? MemPercent => MemTotalBytes is > 0 && MemUsedBytes is { } u ? 100 * u / MemTotalBytes : null;
+    [System.Text.Json.Serialization.JsonIgnore] public double? DiskPercent => DiskTotalBytes is > 0 && DiskUsedBytes is { } u ? 100 * u / DiskTotalBytes : null;
+
+    public double? Value(PromMetric m) => m switch
+    {
+        PromMetric.Cpu => CpuPercent, PromMetric.Memory => MemPercent, PromMetric.Disk => DiskPercent,
+        PromMetric.FilesystemMax => Filesystems.Count > 0 ? Filesystems.Max(f => f.UsedPercent) : null,
+        PromMetric.Temperature => TemperatureC, PromMetric.Load1 => Load1,
+        PromMetric.DiskReadMBps => DiskReadBytesPerSec / 1e6, PromMetric.DiskWriteMBps => DiskWriteBytesPerSec / 1e6,
+        PromMetric.NetRxMbps => NetRxBytesPerSec * 8 / 1e6, PromMetric.NetTxMbps => NetTxBytesPerSec * 8 / 1e6, _ => null
+    };
+
+    public List<MetricBreach> Evaluate(IEnumerable<MetricThreshold> thresholds) =>
+        Error is not null ? [] :
+        thresholds.Select(t => (t, v: Value(t.Metric)))
+            .Select(x => new MetricBreach(x.t.Metric, x.v ?? 0, x.t.Evaluate(x.v)))
+            .Where(b => b.Level != HealthLevel.Normal).ToList();
     /// <summary>Raw samples (name{labels} -> value), capped for UI display.</summary>
     public List<KeyValuePair<string, double>> Samples { get; set; } = [];
 
@@ -176,6 +255,26 @@ public class PrometheusSnapshot
     public double? CpuAllTotal { get; set; }
     public double? NetRxTotal { get; set; }
     public double? NetTxTotal { get; set; }
+    public int SeriesCount { get; set; }
+}
+
+public class PromFilesystem
+{
+    public string Mount { get; set; } = "";
+    public string? Type { get; set; }
+    public double SizeBytes { get; set; }
+    public double FreeBytes { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public double UsedBytes => SizeBytes - FreeBytes;
+    [System.Text.Json.Serialization.JsonIgnore] public double UsedPercent => SizeBytes > 0 ? 100 * UsedBytes / SizeBytes : 0;
+}
+
+public class PromNic
+{
+    public string Name { get; set; } = "";
+    public double RxTotal { get; set; }
+    public double TxTotal { get; set; }
+    public double? RxBytesPerSec { get; set; }
+    public double? TxBytesPerSec { get; set; }
 }
 
 public static class ServiceCatalog

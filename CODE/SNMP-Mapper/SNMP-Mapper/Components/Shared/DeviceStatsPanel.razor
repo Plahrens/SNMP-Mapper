@@ -12,6 +12,10 @@
         </div>
         @if (d.HasMonitors) { <span class="badge @Fmt.StatusBadge(d.Status)">@d.Status</span> }
     </div>
+    @if (d.PrometheusBreaches is { Count: > 0 } br)
+    {
+        <div class="small mb-2">@foreach (var b in br) { <span class="badge @Fmt.LevelBadge(b.Level) me-1" title="Prometheus limit">@MetricThreshold.Label(b.Metric): @b.Value.ToString("0.#")@MetricThreshold.Unit(b.Metric)</span> }</div>
+    }
     @if (d.IsMapperPeer)
     {
         <div class="alert alert-primary py-1 px-2 small mb-2 d-flex align-items-center gap-2">
@@ -33,6 +37,18 @@
                 @if (h.MemPercent is { } mp) { <tr><th>Memory</th><td>@Fmt.Bytes(h.MemUsedBytes) / @Fmt.Bytes(h.MemTotalBytes) (@mp.ToString("0")%)</td></tr> }
                 @if (h.DiskPercent is { } dp) { <tr><th>Disk</th><td>@Fmt.Bytes(h.DiskUsedBytes) / @Fmt.Bytes(h.DiskTotalBytes) (@dp.ToString("0")%)</td></tr> }
                 @if (h.TemperatureC is { } t) { <tr><th>Temperature</th><td>@t.ToString("0.#") °C</td></tr> }
+            }
+            @if (d.Prometheus.Enabled && d.Metrics is { Error: null } pm)
+            {
+                <tr><th colspan="2" class="small text-muted pt-2">Exporter (@pm.ExporterType)</th></tr>
+                @if (pm.CpuPercent is not null || pm.CpuCores is not null)
+                {
+                    <tr><th>CPU</th><td>@(pm.CpuPercent is { } pc ? Fmt.Pct(pc) : "-")@(pm.CpuCores is { } cores ? $" · {cores} cores" : "")</td></tr>
+                }
+                @if (pm.MemPercent is { } pmp) { <tr><th>RAM</th><td>@Fmt.Bytes(pm.MemUsedBytes) / @Fmt.Bytes(pm.MemTotalBytes) (@pmp.ToString("0")%)</td></tr> }
+                @if (pm.DiskPercent is { } pdp) { <tr><th>Disk space</th><td>@Fmt.Bytes(pm.DiskUsedBytes) / @Fmt.Bytes(pm.DiskTotalBytes) (@pdp.ToString("0")%)</td></tr> }
+                @if (pm.DiskReadBytesPerSec is { } dr) { <tr><th>Disk read / write</th><td>@Fmt.Bytes(dr)/s / @Fmt.Bytes(pm.DiskWriteBytesPerSec)/s</td></tr> }
+                @if (pm.NetRxBytesPerSec is { } nr) { <tr><th>Network rx / tx</th><td>@Fmt.Bps(nr * 8) / @Fmt.Bps((pm.NetTxBytesPerSec ?? 0) * 8)</td></tr> }
             }
             @if (!string.IsNullOrEmpty(d.LastError))
             {

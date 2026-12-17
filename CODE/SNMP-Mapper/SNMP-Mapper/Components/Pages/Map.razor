@@ -179,6 +179,7 @@
     {
         DeviceStatus.Up => "#2b6cb0",
         DeviceStatus.Warning => "#b7791f",
+        DeviceStatus.Critical => "#c05621",
         DeviceStatus.Down => "#9b2c2c",
         _ => "#6c757d"
     };
@@ -187,6 +188,7 @@
     {
         DeviceStatus.Up => unhealthy ? "#dc3545" : "#1f9d55",
         DeviceStatus.Warning => "#ffc107",
+        DeviceStatus.Critical => "#dc3545",
         DeviceStatus.Down => "#dc3545",
         _ => "#9aa0a6"
     };

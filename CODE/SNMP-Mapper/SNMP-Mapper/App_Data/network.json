@@ -66,7 +66,7 @@
           "UserDefined": true,
           "Banner": "port 22 open (2 ms)",
           "DiscoveredUtc": "2026-12-16T08:30:47.6082779Z",
-          "LastSeenUtc": "2026-12-17T03:03:52.2371101Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0293278Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -82,7 +82,7 @@
           "UserDefined": true,
           "Banner": "HTTP 200 OK",
           "DiscoveredUtc": "2026-12-16T08:30:47.6082779Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2212993Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0300764Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -99,7 +99,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -185,7 +247,7 @@
           "UserDefined": true,
           "Banner": "port 22 open (3 ms)",
           "DiscoveredUtc": "2026-12-16T08:30:47.9479455Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2222621Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0322348Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -201,7 +263,7 @@
           "UserDefined": true,
           "Banner": "HTTP 404 Not Found, server: nginx/1.24.0 (Ubuntu)",
           "DiscoveredUtc": "2026-12-16T08:30:47.9479455Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2231878Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0322348Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -217,7 +279,7 @@
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T05:27:49.4723799Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2232774Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0322364Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -240,7 +302,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -288,22 +412,22 @@
           "Alias": "",
           "MacAddress": "88:dc:96:5c:f9:7f",
           "LearnedMacs": [
-            "00:24:b1:0e:63:8e",
             "10:59:32:7b:7c:e9",
             "10:5f:ad:a8:6a:24",
+            "18:ce:df:5b:57:04",
             "34:94:54:30:60:08",
             "36:da:92:2a:68:f6",
-            "58:82:a8:24:eb:3c",
-            "6e:7d:44:f4:ea:f5",
+            "56:71:a9:c1:28:0e",
             "74:24:9f:bf:03:c1",
             "98:a1:4a:be:08:35",
+            "aa:01:f8:32:3e:be",
             "dc:56:7b:7a:5c:bb"
           ],
           "SpeedBps": 1000000000,
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet1",
-          "MaxUtil": 0.00186082804348148
+          "MaxUtil": 0.0128272231031359
         },
         {
           "IfIndex": 2,
@@ -318,7 +442,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet2",
-          "MaxUtil": 0.0009477592098457554
+          "MaxUtil": 0.001013905258987806
         },
         {
           "IfIndex": 3,
@@ -359,7 +483,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet5",
-          "MaxUtil": 0.0009522121635944681
+          "MaxUtil": 0.001016181531326465
         },
         {
           "IfIndex": 6,
@@ -374,7 +498,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet6",
-          "MaxUtil": 0.0009522121635944681
+          "MaxUtil": 0.0010183774646414065
         },
         {
           "IfIndex": 7,
@@ -558,7 +682,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet20",
-          "MaxUtil": 0.009537560319899798
+          "MaxUtil": 0.009703507962631617
         },
         {
           "IfIndex": 21,
@@ -588,7 +712,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet22",
-          "MaxUtil": 0.010413592310679464
+          "MaxUtil": 0.02165358960482125
         },
         {
           "IfIndex": 23,
@@ -603,7 +727,7 @@
           "AdminUp": true,
           "OperUp": true,
           "DisplayName": "GigabitEthernet23",
-          "MaxUtil": 0.009866012321556338
+          "MaxUtil": 0.01011527223885772
         },
         {
           "IfIndex": 24,
@@ -830,7 +954,7 @@
           "UserDefined": true,
           "Banner": "port 23 open (5 ms)",
           "DiscoveredUtc": "2026-12-16T08:31:04.8219073Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.223738Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0326977Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -846,7 +970,7 @@
           "UserDefined": true,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T08:01:14.9519356Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2236009Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0322349Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -863,7 +987,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -929,7 +1115,7 @@
           "UserDefined": true,
           "Banner": null,
           "DiscoveredUtc": "2026-12-17T02:45:26.7447569Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2209244Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0293279Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": true,
           "MapperInstanceName": null,
@@ -946,7 +1132,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1032,7 +1280,7 @@
           "UserDefined": true,
           "Banner": "HTTP 301 Moved Permanently",
           "DiscoveredUtc": "2026-12-17T02:36:14.1199752Z",
-          "LastSeenUtc": "2026-12-17T03:03:57.2831132Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0328539Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -1049,7 +1297,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1125,7 +1435,7 @@
           "UserDefined": true,
           "Banner": "port 22 open (320 ms)",
           "DiscoveredUtc": "2026-12-17T02:36:27.9148543Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2239623Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.036005Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -1141,7 +1451,7 @@
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T07:45:45.5130778Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2237015Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.036449Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -1158,7 +1468,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1234,7 +1606,7 @@
           "UserDefined": true,
           "Banner": "port 22 open (292 ms)",
           "DiscoveredUtc": "2026-12-17T02:36:27.9582532Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2232991Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0359905Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -1250,7 +1622,7 @@
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T07:45:25.2411743Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2239541Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0363853Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -1267,7 +1639,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1343,7 +1777,7 @@
           "UserDefined": true,
           "Banner": "port 22 open (1461 ms)",
           "DiscoveredUtc": "2026-12-17T02:36:27.9895074Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2240358Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0364427Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -1359,7 +1793,7 @@
           "UserDefined": false,
           "Banner": null,
           "DiscoveredUtc": "2026-12-16T08:16:10.7708728Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2236562Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0359907Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -1376,7 +1810,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1442,7 +1938,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1508,7 +2066,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1584,7 +2204,7 @@
           "UserDefined": true,
           "Banner": "port 23 open (5 ms)",
           "DiscoveredUtc": "2026-12-16T08:31:01.1162443Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2282508Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0729155Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -1601,7 +2221,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1667,7 +2349,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1733,7 +2477,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1799,7 +2605,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1865,7 +2733,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1931,7 +2861,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -1997,7 +2989,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -2063,7 +3117,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -2129,7 +3245,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -2205,7 +3383,7 @@
           "UserDefined": true,
           "Banner": "HTTP 400 Bad Request",
           "DiscoveredUtc": "2026-12-17T02:36:23.9573957Z",
-          "LastSeenUtc": "2026-12-17T03:04:12.3414727Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0927925Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -2222,7 +3400,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -2288,7 +3528,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -2354,7 +3656,69 @@
         "Url": "",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -2440,7 +3804,7 @@
           "UserDefined": true,
           "Banner": "port 22 open (134 ms)",
           "DiscoveredUtc": "2026-12-17T02:36:27.8684212Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.228019Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0360206Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -2456,7 +3820,7 @@
           "UserDefined": true,
           "Banner": "HTTP 200 OK, server: nginx/1.24.0 (Ubuntu)",
           "DiscoveredUtc": "2026-12-17T02:36:27.8684212Z",
-          "LastSeenUtc": "2026-12-17T03:03:47.2280543Z",
+          "LastSeenUtc": "2026-12-17T04:43:22.0360243Z",
           "IsPrometheusExporter": false,
           "IsMapperApi": false,
           "MapperInstanceName": null,
@@ -2469,11 +3833,73 @@
       ],
       "LastInterrogated": null,
       "Prometheus": {
-        "Enabled": false,
-        "Url": "",
+        "Enabled": true,
+        "Url": "http://192.168.1.253:9100/metrics",
         "IntervalSeconds": 30,
         "Description": null,
-        "FeedHealth": true
+        "FeedHealth": true,
+        "Thresholds": [
+          {
+            "Metric": 0,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 1,
+            "Enabled": true,
+            "Warning": 80,
+            "Critical": 95
+          },
+          {
+            "Metric": 2,
+            "Enabled": false,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 3,
+            "Enabled": true,
+            "Warning": 85,
+            "Critical": 95
+          },
+          {
+            "Metric": 4,
+            "Enabled": true,
+            "Warning": 75,
+            "Critical": 90
+          },
+          {
+            "Metric": 5,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 6,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 7,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 8,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          },
+          {
+            "Metric": 9,
+            "Enabled": false,
+            "Warning": null,
+            "Critical": null
+          }
+        ]
       },
       "PingMonitor": {
         "PollEnabled": true,
@@ -2482,7 +3908,7 @@
         "FeedHealth": true
       },
       "SnmpMonitor": {
-        "PollEnabled": true,
+        "PollEnabled": false,
         "Description": null,
         "IntervalSeconds": 30,
         "FeedHealth": true
@@ -2705,6 +4131,16 @@
           "IsWeb": false,
           "Scheme": "http",
           "UrlTemplate": "http://{ip}:851/"
+        },
+        {
+          "Enabled": true,
+          "Name": "SNMP-Mapper",
+          "Port": 8011,
+          "Type": 17,
+          "Path": "/",
+          "IsWeb": false,
+          "Scheme": "http",
+          "UrlTemplate": "http://{ip}:8011/"
         }
       ]
     },
