@@ -38,8 +38,17 @@ jobs:
         run: >
           dotnet publish CODE/SNMP-Mapper/SNMP-Mapper/SNMP-Mapper.csproj
           -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
           -p:Version=${{ steps.ver.outputs.version }}
           -o publish
+
+      - name: Verify publish output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path publish/SNMP-Mapper.exe)) { throw "SNMP-Mapper.exe missing from publish output" }
+          if (-not (Test-Path publish/wwwroot)) { throw "wwwroot missing from publish output" }
+          Get-ChildItem publish -Recurse -File | Select-Object -ExpandProperty FullName
 
       - name: Install WiX
         run: dotnet tool install --global wix --version 5.0.2
