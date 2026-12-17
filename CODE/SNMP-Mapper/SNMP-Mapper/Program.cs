@@ -31,7 +31,14 @@ builder.Services.AddSingleton<SimulationService>();
 builder.Services.AddSingleton<PollingService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<PollingService>());
 
+builder.Services.AddHttpForwarder();
+
 var app = builder.Build();
+
+// Serve this instance under the prefix supplied by an upstream SNMP-Mapper, then forward /peer/{id}/... onward.
+app.UsePeerPathBase();
+app.UseWebSockets();
+app.UsePeerProxy();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -41,7 +48,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
+app.UseWhen(ctx => !ctx.Request.Headers.ContainsKey(PeerProxy.PrefixHeader), b => b.UseHttpsRedirection());
 
 app.UseAntiforgery();
 
@@ -59,6 +66,7 @@ app.MapGet("/api/backup/export", (NetworkStore store) =>
     Results.File(store.ExportBackup(), "application/json", $"snmp-mapper-backup-{DateTime.Now:yyyyMMdd-HHmm}.json"));
 app.MapGet("/api/settings/export", (NetworkStore store) =>
     Results.File(
+        System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(store.Settings, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }),
         "application/json", $"snmp-mapper-settings-{DateTime.Now:yyyyMMdd-HHmm}.json"));
 app.MapGet(MapperPeerService.InfoPath, (MapperPeerService peers, NetworkStore store) =>
     store.Settings.ShareWithPeers ? Results.Ok(peers.GetInfo()) : Results.NotFound());

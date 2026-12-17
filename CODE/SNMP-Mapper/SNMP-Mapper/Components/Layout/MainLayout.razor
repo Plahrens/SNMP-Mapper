@@ -7,6 +7,18 @@
 
     <main>
         <div class="top-row px-4">
+            @if (trail.Count > 0)
+            {
+                <nav class="peer-trail me-auto" aria-label="SNMP-Mapper instance path">
+                    @for (var i = 0; i < trail.Count; i++)
+                    {
+                        var t = trail[i];
+                        if (i > 0) { <span class="peer-trail-sep">›</span> }
+                        if (i == trail.Count - 1) { <strong>@t.Name</strong> }
+                        else { <a href="@t.Path" target="_top" data-enhance-nav="false">@t.Name</a> }
+                    }
+                </nav>
+            }
         </div>
 
         <article class="content px-4">
@@ -20,3 +32,11 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+    @code {
+        [CascadingParameter(Name = "PeerTrail")] private string? TrailText { get; set; }
+
+        private List<SNMP_Mapper.Services.PeerProxy.TrailEntry> trail = [];
+
+        protected override void OnParametersSet() => trail = SNMP_Mapper.Services.PeerProxy.Decode(TrailText);
+    }

@@ -243,11 +243,20 @@ public class NetworkStore
             _links = model.Links ?? [];
             _annotations = model.Annotations ?? [];
             Settings = model.Settings ?? new();
+            EnsureDefaultProbes(Settings);
         }
         catch (Exception ex)
         {
             _log.LogWarning(ex, "Failed to load network data");
         }
+    }
+
+    /// <summary>Adds probes introduced in newer versions (e.g. SNMP-Mapper peer discovery) to existing settings.</summary>
+    private static void EnsureDefaultProbes(ThresholdSettings settings)
+    {
+        var probes = settings.Protocols.Probes;
+        if (!probes.Any(p => p.Type == ServiceProbeType.SnmpMapper))
+            probes.Add(new ServiceProbe { Name = "SNMP-Mapper", Port = ServiceProbe.DefaultPort(ServiceProbeType.SnmpMapper), Type = ServiceProbeType.SnmpMapper });
     }
 
     /// <summary>Reads persisted settings before DI is built (used for web host configuration).</summary>

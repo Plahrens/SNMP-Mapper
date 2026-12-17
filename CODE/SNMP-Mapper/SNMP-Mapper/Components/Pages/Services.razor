@@ -33,7 +33,7 @@
                             @e.Name
                             @if (e.Kind == EntryKind.Snmp) { <span class="badge bg-primary ms-1">SNMP</span> }
                             @if (e.Kind == EntryKind.Ping) { <span class="badge bg-info text-dark ms-1">ICMP</span> }
-                            @if (e.Service?.IsMapperApi == true) { <a class="badge text-bg-primary ms-1 text-decoration-none" href="remote?via=@e.Device.Id" title="Open this SNMP-Mapper's data" @onclick:stopPropagation="true">⧉ open</a> }
+                            @if (e.Service?.IsMapperApi == true) { <a class="badge text-bg-primary ms-1 text-decoration-none" href="peer/@e.Device.Id/" target="_top" data-enhance-nav="false" title="Open this SNMP-Mapper's UI" @onclick:stopPropagation="true">⧉ open</a> }
                             @if (e.Kind == EntryKind.Prometheus || e.Service?.IsPrometheusExporter == true) { <span class="badge bg-warning text-dark ms-1">prom</span> }
                         </td>
                         <td @onclick:stopPropagation style="min-width:160px"><input class="form-control form-control-sm" value="@e.Description" placeholder="Description" @onchange="ev => Update(() => e.SetDescription(ev.Value?.ToString()))" /></td>
@@ -162,7 +162,7 @@
                         <button class="btn btn-sm btn-outline-primary mt-2" disabled="@st.InFlight" @onclick="() => Poller.CheckServiceAsync(s.Device, check)">Check now</button>
                         @if (check.IsMapperApi)
                         {
-                            <a class="btn btn-sm btn-primary mt-2" href="remote?via=@s.Device.Id">⧉ Open SNMP-Mapper data</a>
+                            <a class="btn btn-sm btn-primary mt-2" href="peer/@s.Device.Id/" target="_top" data-enhance-nav="false">⧉ Open SNMP-Mapper</a>
                         }
                     }
                     else if (s.Kind == EntryKind.Prometheus)

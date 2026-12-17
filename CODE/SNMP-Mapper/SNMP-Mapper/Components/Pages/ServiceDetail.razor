@@ -20,7 +20,7 @@
         <button class="btn btn-sm btn-outline-primary" disabled="@Stats.InFlight" @onclick="CheckNowAsync">Check now</button>
         @if (svc?.IsMapperApi == true)
         {
-            <a class="btn btn-sm btn-primary" href="remote?via=@device.Id">⧉ Open SNMP-Mapper data</a>
+            <a class="btn btn-sm btn-primary" href="peer/@device.Id/" target="_top" data-enhance-nav="false">⧉ Open SNMP-Mapper</a>
         }
         @if (kind != Kind.Snmp || device.SnmpEnabled)
         {

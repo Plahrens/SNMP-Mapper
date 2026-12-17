@@ -1,4 +1,8 @@
 /* ---- SNMP-Mapper ---- */
+.top-row .peer-trail { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-size: .9rem; white-space: nowrap; overflow: hidden; }
+.top-row .peer-trail a { margin-left: 0; color: #1b6ec2; text-decoration: none; }
+.top-row .peer-trail a:hover { text-decoration: underline; }
+.peer-trail-sep { color: #6b7280; }
 .clickable tbody tr { cursor: pointer; }
 .util-bar { position: relative; height: 18px; background: #eef0f3; border-radius: 4px; overflow: hidden; min-width: 90px; }
 .util-bar-fill { height: 100%; transition: width .4s ease; }

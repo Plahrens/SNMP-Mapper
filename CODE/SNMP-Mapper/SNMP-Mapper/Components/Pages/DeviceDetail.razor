@@ -118,7 +118,7 @@
                                         <div class="d-flex align-items-center gap-1">
                                             <input class="form-control form-control-sm" list="svcNames" value="@s.Name" @onchange="e => RenameService(s, e.Value?.ToString())" />
                                             @if (s.UserDefined) { <span class="badge bg-light text-dark" title="Set manually">✎</span> }
-                                            @if (s.IsMapperApi) { <a class="badge text-bg-primary text-decoration-none" href="remote?via=@device.Id" title="Open this SNMP-Mapper's data">⧉ open</a> }
+                                            @if (s.IsMapperApi) { <a class="badge text-bg-primary text-decoration-none" href="peer/@device.Id/" target="_top" data-enhance-nav="false" title="Open this SNMP-Mapper's UI">⧉ open</a> }
                                             @if (s.IsPrometheusExporter) { <span class="badge bg-warning text-dark" title="Prometheus exporter">prom</span> }
                                         </div>
                                     </td>

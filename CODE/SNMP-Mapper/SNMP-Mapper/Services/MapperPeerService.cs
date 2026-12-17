@@ -88,7 +88,14 @@ public class MapperPeerService(NetworkStore store, ILogger<MapperPeerService> lo
         var via = string.Join(',', path.Skip(1));
         var url = $"http://{dev.IpAddress}:{svc.Port}{SnapshotPath}{(via.Length > 0 ? "?via=" + via : "")}";
         log.LogInformation("Fetching peer snapshot {Url}", url);
-        using var resp = await _http.GetAsync(url, ct);
+        HttpResponseMessage resp;
+        try { resp = await _http.GetAsync(url, ct); }
+        catch (HttpRequestException ex) when (ex.InnerException is System.Net.Sockets.SocketException { SocketErrorCode: System.Net.Sockets.SocketError.ConnectionRefused })
+        {
+            throw new HttpRequestException($"{dev.Name} ({dev.IpAddress}:{svc.Port}) refused the connection. Check that SNMP-Mapper is running there on port {svc.Port}, " +
+                "that 'Listen on all interfaces' is enabled in its Settings (then restart it), and that its firewall allows inbound TCP on that port.", ex);
+        }
+        using var _ = resp;
         if (!resp.IsSuccessStatusCode)
             throw new HttpRequestException($"{dev.Name} returned {(int)resp.StatusCode}: {await resp.Content.ReadAsStringAsync(ct)}");
         return await resp.Content.ReadFromJsonAsync<MapperSnapshot>(ct) ?? throw new InvalidDataException("Empty snapshot.");
