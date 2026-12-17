@@ -58,9 +58,10 @@ jobs:
         shell: pwsh
         run: |
           Remove-Item publish/App_Data -Recurse -Force -ErrorAction SilentlyContinue
+          $pub = (Resolve-Path publish).Path
           wix build installer/Product.wxs -arch x64 `
             -d ProductVersion=${{ steps.ver.outputs.version }} `
-            -d PublishDir=publish `
+            -d PublishDir="$pub" `
             -o SNMP-Mapper-${{ steps.ver.outputs.version }}-x64.msi
 
       - name: Create release

@@ -47,11 +47,13 @@ app.UseAntiforgery();
 var staticManifest = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.staticwebassets.endpoints.json");
 if (File.Exists(staticManifest))
     app.MapStaticAssets(staticManifest);
-else
+else if (Directory.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot")))
     app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.Combine(AppContext.BaseDirectory, "wwwroot"))
     });
+else
+    app.Logger.LogWarning("No static web assets found in {Dir}; UI styling and scripts will be unavailable.", AppContext.BaseDirectory);
 app.MapGet("/api/backup/export", (NetworkStore store) =>
     Results.File(store.ExportBackup(), "application/json", $"snmp-mapper-backup-{DateTime.Now:yyyyMMdd-HHmm}.json"));
 app.MapGet("/api/settings/export", (NetworkStore store) =>
