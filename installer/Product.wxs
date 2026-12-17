@@ -22,13 +22,10 @@
 	<DirectoryRef Id="INSTALLFOLDER">
 	  <Component Id="MainExe" Guid="*">
 		<File Id="MainExeFile" Source="$(var.PublishDir)\SNMP-Mapper.exe" KeyPath="yes" />
-		<!-- Windows service install temporarily disabled; the app can be installed as a service from its Settings page.
 		<ServiceInstall Id="SvcInstall" Name="SNMP-Mapper" DisplayName="SNMP-Mapper"
 						Description="SNMP monitoring and network mapping web app (http://localhost:8011)"
 						Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem" />
-		-->
-		<!-- Stop and remove a service left by an earlier version so files can be replaced. -->
-		<ServiceControl Id="SvcControl" Name="SNMP-Mapper" Stop="both" Remove="both" Wait="yes" />
+		<ServiceControl Id="SvcControl" Name="SNMP-Mapper" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
 	  </Component>
 	</DirectoryRef>
 
